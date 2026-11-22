@@ -12,8 +12,8 @@ import jsonschema
 import yaml
 
 from pipeline.build import assemble
-from pipeline.build import complexity
-from pipeline.sources import baci, eurostat, growthlab, wits, worldbank
+from pipeline.build import complexity, enrich, filieres, network
+from pipeline.sources import baci, bea, eurostat, growthlab, nomenclatures, wits, worldbank
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "out"
@@ -32,24 +32,65 @@ def main() -> None:
     _, ctry = baci.labels()
     gl = growthlab.load(cfg["pays"]["iso3"], cfg["annee_growthlab"])
     import pandas as pd
-    codes = list(pd.read_csv(ROOT / "data" / "manual" / "nodes.csv", dtype=str)["hs6"])
     y0, y1 = cfg["annees_series"]
-    hs_nace = pd.read_csv(ROOT / "data" / "manual" / "hs_nace.csv", dtype=str)
-    naces = sorted(set(hs_nace["nace"]) | set(hs_nace["nace_parent"]) | {c for v in eurostat.CHILDREN.values() for c in v})
+    series = baci.load_series(list(range(y0, y1 + 1)), cfg["pays"]["baci"])
+    py = cfg["annees_prix"]
+    uv = enrich.unit_values(series, list(range(py[0], py[1] + 1)))
+    me = cfg["pays"]["baci"]
+    imp = trade["imports"]
+    imports = imp[imp["country"] == me].groupby("k")["imports"].sum() / len(cfg["annees_baci"])
+    # réseau automatique
+    cf = yaml.safe_load((ROOT / "config" / "filieres.yaml").read_text(encoding="utf-8"))
+    fp = cf["parametres"]
+    a, out = bea.use_and_output()
+    hs_bea = bea.hs6_to_bea()
+    prod, _ = baci.labels()
+    labels_en = dict(zip(prod["code"], prod["description"]))
+    text = network.TextIndex(labels_en)
+    up = network.upstreamness(a, out)
+    world = trade["exports"].groupby("k")["exports"].sum() / len(cfg["annees_baci"])
+    memo: dict[str, pd.DataFrame] = {}
+    def auto_edges(outputs):
+        todo = [p for p in outputs if p not in memo]
+        if todo:
+            e = network.build_edges(todo, hs_bea, a, world, text, up, uv, seuil=fp["seuil_coef_bea"],
+                                    seuil_critique=fp["seuil_critique_bea"], k=fp["intrants_par_branche"],
+                                    poids_texte=fp["poids_texte"])
+            for p in todo:
+                memo[p] = e[e["to"] == p]
+        return pd.concat([memo[p] for p in outputs], ignore_index=True) if outputs else network.build_edges([], hs_bea, a, world, text, up, uv)
+    graph = filieres.build(cf, imports, nomenclatures.labels_fr(), labels_en, auto_edges)
+    codes = [n["hs6"] for n in graph["nodes"]]
+    hs_nace_auto = nomenclatures.hs6_to_nace()
+    manual_nace = pd.read_csv(ROOT / "data" / "manual" / "hs_nace.csv", dtype=str)
+    auto_n = hs_nace_auto[hs_nace_auto["hs6"].isin(codes)]
+    naces = sorted(set(manual_nace["nace"]) | set(manual_nace["nace_parent"]) | set(auto_n["nace"]) | set(auto_n["nace_parent"])
+                   | {c for v in eurostat.CHILDREN.values() for c in v})
     extra = {
         "complexity": complexity.compute(trade["exports"], cfg["pays"]["baci"]),
-        "series": baci.load_series(list(range(y0, y1 + 1)), cfg["pays"]["baci"]),
+        "series": series,
         "sbs": eurostat.fill_by_difference(eurostat.sbs(naces)),
         "eurusd": eurostat.eur_usd(tuple(cfg["annees_baci"])),
+        "hs_nace_auto": auto_n,
     }
+    extra["nace_labels"] = eurostat.LABELS
     outputs = assemble.build_all(cfg, trade, ctry, gl, wits.load(codes),
-                                 worldbank.official_rate(cfg["pays"]["iso3"]), baci.rca, extra)
-    outputs["meta"]["sources"] = [baci.describe(), growthlab.describe(), wits.describe(), eurostat.describe()]
+                                 worldbank.official_rate(cfg["pays"]["iso3"]), baci.rca, extra, graph)
+    # validation du réseau automatique sur la filière saisie à la main
+    pilot = pd.read_csv(ROOT / "data" / "manual" / "nodes.csv", dtype=str)
+    pe = pd.read_csv(ROOT / "data" / "manual" / "edges.csv", dtype=str)
+    v = network.validate(auto_edges(list(pilot[pilot["stage"].astype(int) > 1]["hs6"])), pe, set(pilot["hs6"]))
+    outputs["meta"]["validation_reseau"] = {k: v[k] for k in ("liens_auto", "liens_critiques_manuels_testables",
+                                                              "precision_vs_manuel", "rappel_critiques")}
+    outputs["meta"]["sources"] = [baci.describe(), growthlab.describe(), wits.describe(), eurostat.describe(), bea.describe()]
     validate(outputs)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, data in outputs.items():
         (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     m = outputs["meta"]
+    for f in outputs["filieres"]:
+        print(f"  {f['id']:20s} {len(f['noeuds']):4d} nœuds ({len(f['coeur'])} au cœur), {f['importations_coeur_usd'] / 1e9:5.2f} Md USD")
+    print("validation du réseau automatique :", outputs["meta"]["validation_reseau"])
     print(f"{len(outputs['nodes'])} nœuds, {len(outputs['edges'])} arêtes, "
           f"{len(outputs['capacities'])} capacités, {len(outputs['criteria'])} critères, "
           f"{len(outputs['firms'])} entreprises")

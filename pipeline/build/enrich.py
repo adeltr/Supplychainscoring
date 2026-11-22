@@ -16,24 +16,41 @@ def unit_values(series: pd.DataFrame, years: list[int]) -> dict[str, float]:
     return (s["world_v"] / s["world_q"]).to_dict()
 
 
-def critical_inputs(edges: pd.DataFrame, k: str) -> list[tuple[str, float | None]]:
+def _num(v) -> float | None:
+    try:
+        return None if v is None or pd.isna(v) else float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def critical_inputs(edges: pd.DataFrame, k: str) -> list[tuple[str, float | None, float | None]]:
+    """(intrant, coefficient en tonnes, part dans la valeur) des liens critiques vers k."""
     e = edges[(edges["to"] == k) & (edges["kind"] == "critique")]
-    return [(r["from"], None if pd.isna(r.get("coef_t_par_t")) else float(r["coef_t_par_t"])) for _, r in e.iterrows()]
+    return [(r["from"], _num(r.get("coef_t_par_t")), _num(r.get("part_valeur"))) for _, r in e.iterrows()]
 
 
 def va_share(k: str, edges: pd.DataFrame, uv: dict[str, float], fallback: float | None) -> tuple[float | None, str, list]:
     """Part de la valeur ajoutée dans la valeur du produit, aux prix mondiaux.
 
     VA = 1 − Σ coef_i × pu_i / pu_k, sur les intrants critiques de la filière.
-    Sans intrant (matière première) ou si un coefficient ou un prix manque,
-    on prend la part de la branche dans l'UE (`fallback`).
+    Un lien du réseau automatique donne directement sa part dans la valeur
+    (coefficient BEA). Sans intrant (matière première) ou si un coefficient ou
+    un prix manque, on prend la part de la branche dans l'UE (`fallback`).
     Rend (part, méthode, détail des intrants).
     """
     ins = critical_inputs(edges, k)
-    if not ins or k not in uv:
+    if not ins:
+        return fallback, "branche UE (Eurostat)", []
+    if all(pv is not None and c is None for _, c, pv in ins):
+        # réseau automatique : parts de valeur BEA (prix américains)
+        detail = [{"hs6": i, "coef_t_par_t": None, "prix_usd_t": None if i not in uv else round(uv[i]),
+                   "part_valeur": round(pv, 3)} for i, _, pv in ins]
+        # la VA reste celle de la branche (UE) ; les parts BEA servent à la protection effective
+        return fallback, "branche UE (Eurostat) ; parts des intrants : BEA 2017", detail
+    if k not in uv:
         return fallback, "branche UE (Eurostat)", []
     detail, cost = [], 0.0
-    for i, c in ins:
+    for i, c, _ in ins:
         if c is None or i not in uv:
             return fallback, "branche UE (Eurostat) : coefficient ou prix manquant", []
         share = c * uv[i] / uv[k]

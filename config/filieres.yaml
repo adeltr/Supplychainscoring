@@ -1,0 +1,36 @@
+# Filières analysées. « coeur » : positions HS (2, 4 ou 6 chiffres) des produits visés.
+# Le réseau des filières « auto » est construit par pipeline/build/network.py
+# (BEA 2017 + commerce BACI + intitulés) ; celui de la plasturgie est saisi à la main.
+parametres:
+  seuil_import_coeur_usd: 3000000   # un produit du cœur n'est retenu que si l'Algérie en importe au moins autant par an
+  seuil_coef_bea: 0.01              # part minimale d'une branche fournisseuse dans la production
+  seuil_critique_bea: 0.05          # à partir de cette part, le lien est critique
+  intrants_par_branche: 3
+  poids_texte: 10
+  max_intrants_amont: 40            # plafond des intrants ajoutés en amont, par filière
+filieres:
+  plasturgie: {nom: "Pétrochimie et plasturgie", source: manuel}
+  cereales: {nom: "Céréales, meunerie et dérivés", source: auto,
+    coeur: ["1001", "1002", "1003", "1004", "1005", "1006", "1008", "1101", "1102", "1103", "1104", "1107", "1108", "1109", "1901", "1902", "1904", "1905", "2302", "2309"]}
+  lait: {nom: "Lait et produits laitiers", source: auto,
+    coeur: ["0401", "0402", "0403", "0404", "0405", "0406", "350110", "350190"]}
+  huiles_sucre: {nom: "Oléagineux, huiles et sucre", source: auto,
+    coeur: ["1201", "1205", "1206", "1207", "1507", "1508", "1511", "1512", "1514", "1515", "1516", "1517", "2304", "2306", "1701", "1702", "1703", "1704", "1806"]}
+  siderurgie: {nom: "Sidérurgie et ouvrages en acier", source: auto,
+    coeur: ["2601", "2701", "2704", "72", "73"]}
+  metaux_non_ferreux: {nom: "Aluminium, cuivre et câbles", source: auto,
+    coeur: ["2603", "2606", "2818", "74", "76", "8544"]}
+  construction: {nom: "Matériaux de construction", source: auto,
+    coeur: ["2505", "2507", "2508", "2517", "2520", "2521", "2522", "2523", "68", "69", "70"]}
+  papier: {nom: "Papier et carton", source: auto,
+    coeur: ["47", "48"]}
+  pharmacie: {nom: "Pharmacie", source: auto,
+    coeur: ["2936", "2937", "2939", "2941", "2942", "3001", "3002", "3003", "3004", "3005", "3006"]}
+  textile: {nom: "Textile, habillement et chaussures", source: auto,
+    coeur: ["5201", "5203", "5205", "5208", "5209", "5210", "5211", "5212", "5402", "5407", "5503", "5509", "5512", "5513", "5515", "5516", "60", "61", "62", "63", "64"]}
+  electrique: {nom: "Équipements électriques et électroménager", source: auto,
+    coeur: ["8415", "8418", "8450", "8501", "8502", "8504", "8506", "8507", "8516", "8528", "8536", "8537", "8538", "8539", "7321"]}
+  automobile: {nom: "Automobile et pièces", source: auto,
+    coeur: ["4011", "4013", "7007", "8407", "8408", "8409", "8483", "8511", "8512", "8701", "8702", "8703", "8704", "8706", "8707", "8708", "9401"]}
+  engrais: {nom: "Engrais et chimie minérale", source: auto,
+    coeur: ["2503", "2510", "2804", "2807", "2808", "2809", "2814", "2815", "2834", "2835", "3102", "3103", "3104", "3105"]}

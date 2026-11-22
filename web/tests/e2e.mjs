@@ -116,6 +116,23 @@ await go('donnees');
 assert.equal(await page.locator('.fiche').count(), data.criteria.length);
 await shot('09-donnees');
 
+// Vue d'ensemble : une ligne par filière ; changement de filière.
+await go('ensemble');
+const nf = data.meta.filieres?.length ?? 1;
+assert.equal(await page.locator('[data-filiere]').count(), nf);
+await shot('11-ensemble');
+if (nf > 1) {
+  const auto = data.meta.filieres.find((f) => f.source === 'auto');
+  await page.click(`[data-filiere="${auto.id}"]`);
+  await page.waitForSelector('g.node');
+  const attendus = data.nodes.filter((n) => n.filieres.includes(auto.id)).length;
+  assert.equal(await page.locator('g.node').count(), attendus, 'nœuds de la filière automatique');
+  assert.match(await page.locator('#banner').innerText(), /Réseau automatique/);
+  await shot('12-filiere-automatique');
+  await page.selectOption('#filiere', 'plasturgie');
+  await page.waitForSelector('g.node');
+}
+
 // Téléphone : pas de défilement horizontal de la page.
 await page.setViewportSize({ width: 400, height: 800 });
 await page.goto(page_url + '#chaine'); await page.reload(); await page.waitForSelector('g.node');

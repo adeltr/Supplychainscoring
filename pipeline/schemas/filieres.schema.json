@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "filieres",
+ "type": "array",
+ "minItems": 1,
+ "items": {
+  "type": "object",
+  "required": [
+   "id",
+   "nom",
+   "source",
+   "noeuds",
+   "coeur",
+   "etapes_libelles"
+  ],
+  "properties": {
+   "source": {
+    "enum": [
+     "manuel",
+     "auto"
+    ]
+   },
+   "noeuds": {
+    "type": "array",
+    "minItems": 1
+   }
+  }
+ }
+}

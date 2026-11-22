@@ -10,7 +10,7 @@ const usd = (x) => (x == null ? 'non disponible' : x >= 1e9 ? `${fmt(x / 1e9, 2)
 const pct = (x) => (x == null ? 'n.d.' : `${fmt(100 * x, 0)} %`);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
-const VIEWS = { chaine: 'Chaîne', feuille: 'Feuille de route', comparer: 'Comparer', robustesse: 'Robustesse', donnees: 'Données et critères' };
+const VIEWS = { ensemble: 'Vue d\'ensemble', chaine: 'Chaîne', feuille: 'Feuille de route', comparer: 'Comparer', robustesse: 'Robustesse', donnees: 'Données et critères' };
 const FAMILLES = { faisabilite: 'Faisabilité', cout: 'Coût', valeur: 'Valeur' };
 const STATUTS = { couvert: 'couvert', partiel: 'partiel', manquant: 'manquant', absent: 'absent' };
 const QUAL = { real: 'réel', estimated: 'estimé', demo: 'démo', missing: 'non disponible' };
@@ -43,7 +43,7 @@ function change(mutate) {
   render();
 }
 
-const label = (id) => S.model.nodes.get(id).label;
+const label = (id) => S.all.get(id)?.label ?? id;
 const node = (id) => S.model.nodes.get(id);
 const crit = (id) => S.model.criteria.find((c) => c.id === id);
 const presetLabel = (id) => (id === 'personnalise' ? 'Personnalisé' : S.model.meta.presets[id]?.libelle ?? id);
@@ -422,11 +422,14 @@ function viewDonnees() {
 // ---------- Rendu et événements ----------
 function render() {
   const m = S.model.meta, keep = document.activeElement?.id;
-  $('#top').innerHTML = `<h1>Chaînes de valeur Algérie</h1><span class="sub">${esc(m.filiere)} · ${S.model.nodes.size} produits HS6 · commerce ${esc(m.periode_baci)} · référence ${esc(m.pays_reference)}</span>`;
-  $('#banner').innerHTML = usesDemo() ? '<div class="banner"><strong>Valeurs de démonstration actives.</strong> Le DRC, l\'investissement et les emplois affichés ne sont pas des données. Les classements qui en dépendent ne sont pas des résultats.</div>' : '';
+  const fm = filiereMeta();
+  $('#top').innerHTML = `<h1>Chaînes de valeur Algérie</h1>
+    <label class="row small"><span class="muted">Filière</span> <select id="filiere" class="btn">${S.data.meta.filieres.map((f) => `<option value="${f.id}" ${f.id === S.filiere ? 'selected' : ''}>${esc(f.nom)}</option>`).join('')}</select></label>
+    <span class="sub">${S.model.nodes.size} produits HS6 · commerce ${esc(m.periode_baci)} · référence ${esc(m.pays_reference)}</span>`;
+  $('#banner').innerHTML = (fm?.source === 'auto' && S.view !== 'ensemble' ? `<div class="banner"><strong>Réseau automatique.</strong> Les liens de cette filière viennent des tableaux entrées-sorties de la BEA (États-Unis, 2017), du commerce mondial et des intitulés HS. Ils sont plausibles, pas vérifiés : à faire relire par des experts de la filière. Les statuts sont calculés (RCA, importations), sans recherche de sources.</div>` : '') + (usesDemo() ? '<div class="banner"><strong>Valeurs de démonstration actives.</strong></div>' : '');
   $('#tabs').innerHTML = Object.entries(VIEWS).map(([v, t]) => `<a href="#${v}" ${S.view === v ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('#settings').innerHTML = settingsHtml();
-  $('#main').innerHTML = { chaine: viewChaine, feuille: viewFeuille, comparer: viewComparer, robustesse: viewRobustesse, donnees: viewDonnees }[S.view]();
+  $('#main').innerHTML = { ensemble: viewEnsemble, chaine: viewChaine, feuille: viewFeuille, comparer: viewComparer, robustesse: viewRobustesse, donnees: viewDonnees }[S.view]();
   if (keep) document.getElementById(keep)?.focus();
 }
 
@@ -462,8 +465,9 @@ function runMc() {
 
 function bind() {
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-node],[data-lens],#unselect,#undo,#copy-csv,#copy-json,#mc-run');
+    const t = e.target.closest('[data-filiere],[data-node],[data-lens],#unselect,#undo,#copy-csv,#copy-json,#mc-run');
     if (!t) return;
+    if (t.dataset.filiere) { setFiliere(t.dataset.filiere); S.view = 'chaine'; history.replaceState(null, '', '#chaine'); return render(); }
     if (t.dataset.node) return selectNode(t.dataset.node);
     if (t.dataset.lens) { S.lens = t.dataset.lens; if (S.lens === 'critere' && !S.critLens) S.critLens = S.model.criteria[0].id; return render(); }
     if (t.id === 'unselect') { S.selected = null; S.isolate = false; return render(); }
@@ -482,6 +486,7 @@ function bind() {
   });
   document.addEventListener('change', (e) => {
     const t = e.target, d = t.dataset;
+    if (t.id === 'filiere') { setFiliere(t.value); if (S.view === 'ensemble') { S.view = 'chaine'; history.replaceState(null, '', '#chaine'); } return render(); }
     if (t.id === 'preset') return change((s) => { const p = s.params; Object.assign(s, E.fromPreset(S.model, t.value)); s.params = p; });
     if (d.critW) return change((s) => { s.criteres[d.critW].poids = +t.value; });
     if (d.critOn) return change((s) => { s.criteres[d.critOn].actif = t.checked; });
@@ -500,12 +505,55 @@ function bind() {
   route();
 }
 
+// Données d'une filière : ses nœuds (avec l'étape propre à la filière) et ses liens.
+function filiereData(fid) {
+  const d = S.data, f = d.meta.filieres.find((x) => x.id === fid);
+  const nodes = d.nodes.filter((n) => n.filieres.includes(fid)).map((n) => ({ ...n, stage: n.etapes[fid],
+    stage_label: f.etapes_libelles[String(n.etapes[fid])] ?? `Étape ${n.etapes[fid]}`, frontier: !!n.frontiere?.[fid] }));
+  const ids = new Set(nodes.map((n) => n.hs6));
+  const seen = new Set();
+  const edges = d.edges.filter((e) => e.filieres.includes(fid) && ids.has(e.from) && ids.has(e.to) && !seen.has(e.from + '>' + e.to) && seen.add(e.from + '>' + e.to));
+  return { ...d, nodes, edges, capacities: d.capacities.filter((c) => c.required_by.some((x) => ids.has(x))) };
+}
+const MODELS = new Map();
+function modelFor(fid) {
+  if (!MODELS.has(fid)) MODELS.set(fid, E.buildModel(filiereData(fid), E.modulesFrom(S.data.criteria, computed)));
+  return MODELS.get(fid);
+}
+function setFiliere(fid) {
+  S.filiere = fid;
+  S.model = modelFor(fid);
+  S.layout = layout(S.model);
+  S.selected = null; S.isolate = false; S.mc = null; S.prevSeq = null;
+  recompute();
+}
+const filiereMeta = () => S.data.meta.filieres.find((f) => f.id === S.filiere);
+
+function viewEnsemble() {
+  const rows = S.data.meta.filieres.map((f) => {
+    const m = modelFor(f.id), seq = E.sequence(m, S.scenario);
+    const first = seq.ordre.slice(0, 4).map((id) => esc(m.nodes.get(id).label)).join(' ; ');
+    const imp = [...m.nodes.values()].reduce((s, n) => s + (n.imports_usd.raw ?? 0), 0);
+    return { f, seq, first, imp, n: m.nodes.size };
+  }).sort((a, b) => b.imp - a.imp);
+  const tot = rows.reduce((s, r) => s + r.imp, 0);
+  return `<div class="panel stack"><h2>Vue d'ensemble des filières</h2>
+    <p class="muted" style="max-width:80ch">Treize filières, ${S.data.nodes.length} produits HS6, ${usd(S.data.meta.importations_filiere_usd)} d'importations par an (${pct(S.data.meta.importations_filiere_usd / S.data.meta.importations_pays_usd)} des importations algériennes). La pétrochimie et plasturgie a un graphe saisi à la main et sourcé ; les autres utilisent un réseau automatique (tableaux entrées-sorties BEA, commerce mondial, intitulés HS), qui retrouve ${pct(S.data.meta.validation_reseau?.rappel_critiques)} des liens critiques de la plasturgie. Ces réseaux sont un premier jet à faire valider par des experts de chaque filière.</p>
+    <div class="scroll-x"><table><thead><tr><th>Filière</th><th>Graphe</th><th class="n">Produits</th><th class="n">Importations</th><th class="n">Projets</th><th class="n">Bloqués</th><th>Premiers projets (scénario ${esc(presetLabel(S.scenario.preset))})</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><button class="linkish" data-filiere="${r.f.id}">${esc(r.f.nom)}</button></td><td><span class="tag ${r.f.source === 'auto' ? 'estimated' : ''}">${r.f.source === 'auto' ? 'automatique' : 'saisi et sourcé'}</span></td><td class="n">${r.n}</td><td class="n">${usd(r.imp)}</td><td class="n">${r.seq.ordre.length}</td><td class="n">${r.seq.bloques.length + r.seq.exclus.length}</td><td>${r.first}</td></tr>`).join('')}
+    </tbody></table></div><p class="muted small">Importations de l'ensemble des produits de chaque filière, intrants compris ; un même produit peut appartenir à plusieurs filières (total sans doublon : ${usd(tot === 0 ? 0 : S.data.meta.importations_filiere_usd)}).</p></div>`;
+}
+
 async function start() {
   const data = await loadData();
-  S.model = E.buildModel(data, E.modulesFrom(data.criteria, computed));
-  S.layout = layout(S.model);
+  S.data = data;
+  S.all = new Map(data.nodes.map((n) => [n.hs6, n]));
+  if (!data.meta.filieres) data.meta.filieres = [{ id: 'plasturgie', nom: data.meta.filiere, source: 'manuel', etapes_libelles: {} }];
+  for (const n of data.nodes) { n.filieres ??= ['plasturgie']; n.etapes ??= { plasturgie: n.stage }; n.frontiere ??= { plasturgie: n.frontier }; }
+  for (const e of data.edges) e.filieres ??= ['plasturgie'];
+  S.model = modelFor('plasturgie');
   S.scenario = E.fromPreset(S.model, 'equilibree');
-  recompute();
+  setFiliere('plasturgie');
   bind();
 }
 start().catch((err) => { $('#main').innerHTML = `<div class="banner">Chargement impossible : ${esc(err.message)}</div>`; });

@@ -23,8 +23,9 @@ def _get(url: str) -> dict:
 
 
 def _cached(name: str, url: str) -> dict:
+    import hashlib
     RAW.mkdir(parents=True, exist_ok=True)
-    p = RAW / f"{name}.json"
+    p = RAW / f"{name}_{hashlib.sha1(url.encode()).hexdigest()[:10]}.json"
     if not p.exists():
         p.write_text(json.dumps(_get(url)))
     return json.loads(p.read_text())
@@ -38,7 +39,9 @@ def sbs(naces: list[str], years: tuple[int, ...] = (2022, 2021, 2020)) -> dict[s
     """
     q = "&".join([f"nace_r2={n}" for n in naces] + [f"indic_sbs={i}" for i in INDICS] +
                  [f"time={y}" for y in years])
-    d = _cached("sbs_ovw_act", f"{API}sbs_ovw_act?format=JSON&lang=EN&geo=EU27_2020&{q}")
+    d = _cached("sbs_ovw_act", f"{API}sbs_ovw_act?format=JSON&lang=FR&geo=EU27_2020&{q}")
+    global LABELS
+    LABELS = dict(d["dimension"]["nace_r2"]["category"].get("label", {}))
     dims = d["id"]
     size = d["size"]
     cats = {k: {v: i for v, i in d["dimension"][k]["category"]["index"].items()} for k in dims}
@@ -57,6 +60,8 @@ def sbs(naces: list[str], years: tuple[int, ...] = (2022, 2021, 2020)) -> dict[s
     return {n: {**{i: v for i, (v, _) in c.items()}, "annees": sorted({t for _, t in c.values()})}
             for n, c in out.items()}
 
+
+LABELS: dict[str, str] = {}   # libellés français des branches, remplis par sbs()
 
 CHILDREN = {"C201": ["C2011", "C2012", "C2013", "C2014", "C2015", "C2016", "C2017"],
             "C222": ["C2221", "C2222", "C2223", "C2229"]}
@@ -93,4 +98,4 @@ def eur_usd(years: tuple[int, ...]) -> float:
 def describe() -> dict:
     return {"nom": "Eurostat, SBS (sbs_ovw_act), UE à 27, NACE Rév. 2 à 4 chiffres",
             "url": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
-            "present": (RAW / "sbs_ovw_act.json").exists()}
+            "present": any(RAW.glob("sbs_ovw_act_*.json"))}

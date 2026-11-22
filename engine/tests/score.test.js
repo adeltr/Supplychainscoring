@@ -154,3 +154,14 @@ test('DRC indicatif : composantes travail, capital et valeur ajoutée', async ()
   assert.equal(c('officiel', 'Y').raw, Infinity);   // VA négative : DRC infini
   assert.equal(c('officiel', 'Y').norm, 0);
 });
+
+test('capacités non recensées : donnée manquante, et non 100', async () => {
+  const criteria = [{ id: 'f_capacites', type: 'calcule', famille: 'faisabilite', normalisation: { methode: 'direct' }, sens: 'plus_haut_plus_favorable', poids_defaut: 3, actif_par_defaut: true }];
+  const a = node('A', 'manquant'); a.capacites_recensees = false;
+  const b = node('B', 'manquant');
+  const m = await createModel({ nodes: [a, b], edges: [], capacities: [], criteria, firms: [], meta: meta() });
+  const s = scoreAll(m, scenario(m), new Set());
+  assert.equal(s.get('A').contributions[0].quality, 'missing');
+  assert.equal(s.get('A').score, null);
+  assert.equal(s.get('B').contributions[0].raw, 100);   // recensé, aucune capacité requise
+});

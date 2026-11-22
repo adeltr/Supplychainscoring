@@ -154,11 +154,37 @@ def build_firms(firms: pd.DataFrame, nodes: pd.DataFrame, edges: pd.DataFrame,
     return out
 
 
-def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
-              tarifs: dict, taux_officiel: dict | None, rca_fn, extra: dict | None = None) -> dict:
-    """Construit toutes les sorties à partir de tables déjà chargées."""
-    nodes = pd.read_csv(MANUAL / "nodes.csv", dtype={"hs6": str})
+def manual_graph() -> dict:
+    """Graphe de la seule filière saisie à la main (même forme que filieres.build)."""
+    nodes = pd.read_csv(MANUAL / "nodes.csv", dtype=str)
     edges = pd.read_csv(MANUAL / "edges.csv", dtype=str)
+    fid = "plasturgie"
+    out_nodes = [{"hs6": r.hs6, "label": r.label, "label_anglais": False, "ressource": float(r.ressource),
+                  "ressource_note": r.ressource_note, "note": None if pd.isna(r.note) else r.note,
+                  "pilote": True, "frontiere": {fid: str(r.frontier).lower() == "true"},
+                  "etapes": {fid: int(r.stage)}, "filieres": [fid]} for r in nodes.itertuples()]
+    edges = edges.assign(filiere=fid, origine="manuel")
+    sl = dict(zip(nodes["stage"].astype(int), nodes["stage_label"]))
+    fil = [{"id": fid, "nom": "Pétrochimie et plasturgie", "source": "manuel", "noeuds": list(nodes["hs6"]),
+            "coeur": list(nodes["hs6"]), "etapes_libelles": {str(k): v for k, v in sorted(sl.items())},
+            "importations_coeur_usd": None}]
+    return {"nodes": out_nodes, "edges": edges, "filieres": fil}
+
+
+def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
+              tarifs: dict, taux_officiel: dict | None, rca_fn, extra: dict | None = None,
+              graph: dict | None = None) -> dict:
+    """Construit toutes les sorties à partir de tables déjà chargées."""
+    graph = graph or manual_graph()
+    gnodes = graph["nodes"]
+    gedges = graph["edges"]
+    pilot_nodes = pd.read_csv(MANUAL / "nodes.csv", dtype={"hs6": str})
+    pilot_set = set(pilot_nodes["hs6"])
+    pilot_stage = dict(zip(pilot_nodes["hs6"], pilot_nodes["stage"].astype(int)))
+    pilot_stage_label = dict(zip(pilot_nodes["hs6"], pilot_nodes["stage_label"]))
+    manual_edges = gedges[gedges["origine"] == "manuel"].drop_duplicates(["from", "to"])
+    auto_edges = gedges[(gedges["origine"] == "auto") & ~gedges["to"].isin(pilot_set)].drop_duplicates(["from", "to"])
+    edges = pd.concat([manual_edges, auto_edges], ignore_index=True)   # liens servant aux calculs de valeur
     caps = pd.read_csv(MANUAL / "capacities.csv", dtype=str)
     manual = pd.read_csv(MANUAL / "status_manual.csv", dtype=str).set_index("hs6")
     src = pd.read_csv(MANUAL / "sources.csv", dtype=str)
@@ -166,14 +192,24 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     firms = pd.read_csv(MANUAL / "firms.csv", dtype=str)
     hs_nace = pd.read_csv(MANUAL / "hs_nace.csv", dtype=str).set_index("hs6")
     extra = extra or {}
+    if "hs_nace_auto" in extra:
+        auto_n = extra["hs_nace_auto"].set_index("hs6")
+        auto_n = auto_n[~auto_n.index.isin(hs_nace.index)]
+        labs = extra.get("nace_labels", {})
+        auto_n = auto_n.assign(libelle_nace=auto_n["nace"].map(lambda c: labs.get(c, c)),
+                               note="HS 2012 → CPC 2.1 → CITI rév. 4 (ONU), groupe NACE")
+        hs_nace = pd.concat([hs_nace, auto_n[["nace", "nace_parent", "libelle_nace", "note"]]])
     sources = {r.id: {"id": r.id, "titre": r.titre, "url": r.url, "date": r.date, "nature": r.nature}
                for r in src.itertuples()}
     sources["BACI"] = {"id": "BACI", "titre": "BACI (CEPII), HS 2012, V202601",
                        "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
                        "date": "2026-01", "nature": "base de données"}
-    errs = check_graph(nodes, edges)
-    if errs:
-        raise ValueError("graphe invalide :\n" + "\n".join(errs))
+    for f in graph["filieres"]:
+        fn = pd.DataFrame({"hs6": f["noeuds"], "stage": [next(n for n in gnodes if n["hs6"] == k)["etapes"][f["id"]] for k in f["noeuds"]]})
+        fe = gedges[gedges["filiere"] == f["id"]]
+        errs = [x for x in check_graph(fn, fe) if not x.startswith("nœud isolé") or f["source"] == "manuel"]
+        if errs:
+            raise ValueError(f"graphe invalide ({f['id']}) :\n" + "\n".join(errs[:20]))
 
     years = cfg["annees_baci"]; ny = len(years); period = f"{years[0]}-{years[-1]}"
     me, ref = cfg["pays"]["baci"], cfg["pays_reference"]["baci"]
@@ -202,14 +238,20 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     tariff_of = {k: (t or {}).get("taux_pct") for k, t in tarifs.items()}
 
     out_nodes = []
-    for n in nodes.itertuples():
-        k = n.hs6
+    for gn in gnodes:
+        k = gn["hs6"]
+        first = gn["filieres"][0]
+        stage = pilot_stage.get(k, gn["etapes"][first])
+        n = pd.Series({"label": gn["label"], "stage": stage,
+                       "stage_label": pilot_stage_label.get(k) or next(f for f in graph["filieres"] if f["id"] == first)["etapes_libelles"][str(stage)],
+                       "frontier": gn["frontiere"].get("plasturgie", gn["frontiere"].get(first, False)),
+                       "note": gn["note"], "ressource": gn["ressource"], "ressource_note": gn["ressource_note"]})
         imports, exports = get(imp_c, me, k), get(exp_c, me, k)
         rca = get(r_all, me, k)
         man = manual.loc[k] if k in manual.index else None
         status, verif, regle = status_rule(rca, exports, imports,
                                            None if man is None else man["production_locale"],
-                                           int(n.stage), cfg["seuils"])
+                                           int(n.stage) if k in pilot_set else 0, cfg["seuils"])
         by = imp_bi[k].sort_values(ascending=False) if k in imp_bi.index.get_level_values(0) else pd.Series(dtype=float)
         tot = float(by.sum())
         # échelle : médiane des exportations des pays exportateurs avec avantage comparatif
@@ -234,9 +276,10 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
             imp_s = exp_s = {}
         eu_src = None if nc is None else f"{EU} {nc['nace']} ({nc['libelle_nace']})"
         out_nodes.append({
-            "hs6": k, "label": n.label, "stage": int(n.stage), "stage_label": n.stage_label,
-            "frontier": str(n.frontier).lower() == "true",
-            "note": None if pd.isna(n.note) else n.note,
+            "hs6": k, "label": n.label, "label_anglais": gn["label_anglais"], "stage": int(n.stage), "stage_label": n.stage_label,
+            "frontier": bool(n.frontier), "filieres": gn["filieres"], "etapes": gn["etapes"], "frontiere": gn["frontiere"],
+            "capacites_recensees": k in pilot_set,
+            "note": None if n.note is None or (isinstance(n.note, float) and pd.isna(n.note)) else n.note,
             "status": status, "a_verifier": bool(verif),
             "status_evidence": {
                 "regle": regle, "rca": round(rca, 3),
@@ -270,7 +313,7 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
                 "v_opportunity_gain": val(None if h is None else h["cog"], CX + " : gain d'opportunité", period, "real",
                                           growthlab_hs4=None if g is None else round(g["cog"], 3)),
                 "f_marche_eme": val(eme, BACI + " ; échelle = médiane des exportateurs avec RCA ≥ 1", period, "estimated"),
-                "f_ressources": val(n.ressource, "Jugement documenté : " + str(n.ressource_note), 2026, "estimated"),
+                "f_ressources": val(n.ressource, ("Jugement documenté : " if k in pilot_set else "Règle générique : ") + str(n.ressource_note), 2026, "estimated"),
                 "v_export_zlecaf": val(round(afr_imp), BACI + " ; importations des pays africains hors Algérie", period, "real"),
                 "c_investissement": val(cs.get("capital_par_entreprise_musd"), None if eu_src is None else eu_src + " : investissement corporel annuel par entreprise, divisé par le taux de dépréciation (M USD)",
                                         2022, "estimated", branche=cs.get("branches", {}).get("capital_entreprise"),
@@ -282,17 +325,24 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
             "demo": None,
         })
 
-    out_edges = [{"from": e["from"], "to": e["to"], "kind": e["kind"],
-                  "source": edge_src.loc[e["source"], "reference"], "source_verifiee_en_ligne": False,
-                  "note": e["note"],
-                  "coef_t_par_t": None if pd.isna(e.get("coef_t_par_t")) else float(e["coef_t_par_t"]),
-                  "coef_source": None if pd.isna(e.get("coef_source")) else e["coef_source"]} for _, e in edges.iterrows()]
+    from pipeline.build.filieres import SOURCE_AUTO
+    num = lambda v: None if v is None or (isinstance(v, float) and pd.isna(v)) or v == "" else float(v)
+    out_edges = []
+    for (a, b, orig), grp in gedges.groupby(["from", "to", "origine"], sort=False):
+        e = grp.iloc[0]
+        out_edges.append({"from": a, "to": b, "kind": e["kind"], "origine": orig,
+                          "filieres": sorted(grp["filiere"].unique().tolist()),
+                          "source": edge_src.loc[e["source"], "reference"] if orig == "manuel" else SOURCE_AUTO,
+                          "source_verifiee_en_ligne": False, "note": e["note"],
+                          "coef_t_par_t": num(e.get("coef_t_par_t")),
+                          "coef_source": None if pd.isna(e.get("coef_source")) else e["coef_source"],
+                          "part_valeur": num(e.get("part_valeur"))})
     out_caps = [{"id": c.id, "type": c.type, "label": c.label, "state": c.state,
                  "required_by": c.required_by.split(";"),
                  "sources": [sources[s] for s in str(c.sources).split(";") if s in sources],
                  "note": c.note} for c in caps.itertuples()]
     criteria = build_criteria(ROOT / "criteria")
-    out_firms = build_firms(firms, nodes, edges, sources)
+    out_firms = build_firms(firms, pilot_nodes, manual_edges, sources)
 
     presets = yaml.safe_load((ROOT / "config" / "presets.yaml").read_text(encoding="utf-8"))
     counts: dict[str, int] = {}
@@ -302,6 +352,7 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     meta = {
         "genere_le": dt.date.today().isoformat(),
         "pays": cfg["pays"]["nom"], "filiere": cfg["filiere_pilote"]["nom"],
+        "filieres": [{k: v for k, v in f.items() if k not in ("noeuds", "coeur")} | {"nb_noeuds": len(f["noeuds"]), "nb_coeur": len(f["coeur"])} for f in graph["filieres"]],
         "pays_reference": cfg["pays_reference"]["nom"], "nomenclature": cfg["nomenclature"],
         "periode_baci": period,
         "taux_change": {"officiel": taux_officiel or {"valeur": None, "annee": None, "source": None},
@@ -315,11 +366,11 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
         "importations_filiere_usd": round(sum(n["imports_usd"]["raw"] for n in out_nodes)),
         "importations_pays_usd": round(float(imp_c.xs(me, level="country").sum())),
         "avertissements": [
-            "Graphe intrant → produit saisi à la main : les réseaux publiés (O'Clery et al. 2025, Fessina et al. 2025) reposent sur des données d'entreprises confidentielles et ne sont pas diffusés ; celui d'O'Clery est en outre au niveau HS4.",
+            "Réseaux publiés non diffusés (O'Clery et al. 2025, Fessina et al. 2025, Karbevska et Hidalgo 2025) : la plasturgie est saisie à la main ; les autres filières utilisent un réseau automatique (BEA 2017 + commerce BACI + intitulés), à faire valider par des experts.",
             "Proximité, complexité et gain d'opportunité recalculés au niveau HS6 sur BACI ; la valeur HS4 du Growth Lab est conservée pour comparaison.",
             "Emplois, intensité en capital et DRC estimés sur la structure des branches de l'UE (Eurostat) et le salaire moyen algérien (ONS 2022) : ordres de grandeur, pas des mesures algériennes.",
             "Taux de change parallèle : à saisir par l'utilisateur.",
         ],
     }
     return {"nodes": out_nodes, "edges": out_edges, "capacities": out_caps,
-            "criteria": criteria, "firms": out_firms, "meta": meta}
+            "criteria": criteria, "firms": out_firms, "meta": meta, "filieres": graph["filieres"]}
