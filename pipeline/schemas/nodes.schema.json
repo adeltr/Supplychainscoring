@@ -15,7 +15,9 @@
    "imports_usd",
    "criteria",
    "drc_inputs",
-   "frontier"
+   "frontier",
+   "series",
+   "valeur_ajoutee"
   ],
   "properties": {
    "hs6": {
@@ -233,7 +235,9 @@
    "drc_inputs": {
     "type": "object",
     "required": [
-     "dzd_par_usd_va",
+     "travail_dzd_par_usd",
+     "capital_usd_par_usd",
+     "va_part",
      "quality"
     ],
     "properties": {
@@ -243,6 +247,24 @@
        "estimated",
        "demo",
        "missing"
+      ]
+     },
+     "travail_dzd_par_usd": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "capital_usd_par_usd": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "va_part": {
+      "type": [
+       "number",
+       "null"
       ]
      }
     }

@@ -78,14 +78,20 @@ assert.match(await page.locator('#settings legend').first().innerText(), /ÉQUIL
 await page.selectOption('#preset', 'souverainete');
 assert.equal(await cards(), sequence(model, fromPreset(model, 'souverainete')).ordre.length);
 
-// Valeurs de démonstration : bandeau visible, DRC actif.
-await page.check('#p-demo');
-assert.equal(await page.locator('#banner .banner').count(), 1);
+// DRC indicatif : l'exclusion des maillons de DRC ≥ 1 suit le moteur, aux deux taux.
 await page.check('#k-exclure_drc_sup_1');
-const sd = fromPreset(model, 'souverainete'); sd.params.demo = true; sd.contraintes.exclure_drc_sup_1 = true;
+const sd = fromPreset(model, 'souverainete'); sd.contraintes.exclure_drc_sup_1 = true;
 assert.equal(await cards(), sequence(model, sd).ordre.length);
-await shot('06-demo-drc');
-await page.uncheck('#p-demo'); await page.selectOption('#preset', 'equilibree');
+assert.equal(await page.locator('.wave.blocked .card').count(), sequence(model, sd).bloques.length + sequence(model, sd).exclus.length);
+await shot('06-exclusion-drc');
+await page.selectOption('#preset', 'equilibree');
+
+// Fiche : économie du maillon et séries annuelles.
+await page.click('.card[data-node="390210"]');
+const fiche = await page.locator('#sheet').innerText();
+assert.match(fiche, /Économie du maillon/);
+assert.match(fiche, /Importations annuelles 2012-2024/);
+assert.match(fiche, /Protection effective/i);
 
 // Tous les critères désactivés : pas de score, pas d'erreur.
 for (const c of data.criteria) await page.uncheck(`#on-${c.id}`);

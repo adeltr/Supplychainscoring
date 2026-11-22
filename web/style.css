@@ -146,3 +146,5 @@ td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space:
 .cov .q-missing { color: var(--ink-3); }
 .fiche { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .fiche p { max-width: 75ch; }
+.spark text { font-size: 10.5px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.spark .grid { stroke: var(--line); stroke-width: 1; }

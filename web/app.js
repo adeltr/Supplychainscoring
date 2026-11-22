@@ -176,7 +176,6 @@ function settingsHtml() {
       <div class="field"><span>Taux officiel (DZD/USD)</span><span class="num">${fmt(m.taux_change.officiel.valeur, 2)} <span class="muted small">(${m.taux_change.officiel.annee ?? 'n.d.'})</span></span></div>
       <div class="field"><label for="p-taux_parallele">Taux parallèle (DZD/USD)</label><input type="number" id="p-taux_parallele" data-p="taux_parallele" min="1" step="1" placeholder="à saisir" value="${sc.params.taux_parallele ?? ''}"></div>
       <div class="field"><label for="p-taux_protection_pct">Protection simulée (%)</label><input type="number" id="p-taux_protection_pct" data-p="taux_protection_pct" min="0" max="200" value="${sc.params.taux_protection_pct ?? m.parametres.taux_protection_pct}"></div>
-      <label class="field"><span>Valeurs de démonstration (DRC, investissement, emplois)</span><input type="checkbox" id="p-demo" data-pb="demo" ${sc.params.demo ? 'checked' : ''}></label>
     </fieldset></details>`;
 }
 
@@ -189,14 +188,15 @@ function sheetHtml(id) {
   const situation = { planifie: p ? `Planifié en vague ${p.vague}, rang ${p.rang}` : '', couvert: 'Déjà couvert : disponible pour l\'aval', bloque: 'Bloqué', exclu: 'Exclu par une contrainte', hors_filiere: 'Intrant importé, hors filière' }[cat];
 
   const contribs = [...launch.contributions].sort((a, b) => (b.points ?? -1) - (a.points ?? -1)).map((c) => `
-    <span title="${esc(crit(c.id).definition)}">${esc(crit(c.id).libelle)} <span class="muted">×${fmt(c.poids, c.poids % 1 ? 1 : 0)}</span></span>
+    <span title="${esc(crit(c.id).definition)}${c.detail?.growthlab_hs4 != null ? ` Growth Lab, niveau HS4 : ${fmt(c.detail.growthlab_hs4, 2)}.` : ''}">${esc(crit(c.id).libelle)} <span class="muted">×${fmt(c.poids, c.poids % 1 ? 1 : 0)}</span></span>
     <span class="bar"><i style="width:${c.norm ?? 0}%"></i></span>
     <span class="num">${c.norm == null ? '<span class="tag missing">non disponible</span>' : `${fmt(c.norm)} <span class="muted">→ ${fmt(c.points, 1)} pt</span> ${qtag(c.quality)}`}</span>`).join('');
 
   const inputs = S.model.parents.get(id).map((e) => {
     const i = node(e.from), ic = E.categoryOf(seq, e.from), ip = seq.planned.get(e.from);
     const etat = ic === 'planifie' ? `lancé en vague ${ip.vague}` : ic === 'couvert' ? 'disponible' : ic === 'hors_filiere' ? 'importé (hors filière)' : ic === 'exclu' ? `exclu (${MOTIF[seq.roles.get(e.from).motif]})` : 'bloqué';
-    return `<li>${nodeBtn(e.from)} <span class="tag">${e.kind}</span> ${stTag(i)} <span class="muted">${etat}</span></li>`;
+    const coef = e.coef_t_par_t != null ? ` <span class="muted small num" title="${esc(e.coef_source ?? '')}">${fmt(e.coef_t_par_t, 2)} t par t</span>` : '';
+    return `<li>${nodeBtn(e.from)} <span class="tag">${e.kind}</span>${coef} ${stTag(i)} <span class="muted">${etat}</span></li>`;
   }).join('') || '<li class="muted">Aucun intrant dans la filière (matière première).</li>';
 
   const caps = S.model.caps.get(id).map((c) => `<li>${esc(c.label)} <span class="tag ${c.state === 'inconnue' ? 'verif' : ''}">${c.type} : ${c.state}</span> <span class="muted small">${esc(c.note ?? '')} ${c.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a>`).join(' ')}</span></li>`).join('') || '<li class="muted">Aucune capacité recensée.</li>';
@@ -234,7 +234,12 @@ function sheetHtml(id) {
       <div><dt>Données renseignées</dt><dd class="num">${pct(launch.couverture)}<small> du poids</small></dd></div>
       <div><dt>DRC officiel / parallèle</dt><dd class="num">${fmt(drc?.detail?.officiel ?? null, 2)} / ${fmt(drc?.detail?.parallele ?? null, 2)} ${drc?.quality === 'demo' ? qtag('demo') : ''}</dd></div>
       <div><dt>Droit appliqué</dt><dd class="num">${n.tarif?.raw == null ? 'n.d.' : fmt(n.tarif.raw) + ' %'}<small> ${n.tarif?.year ?? ''}</small></dd></div>
+      <div><dt>Protection effective</dt><dd class="num">${n.protection_effective_pct == null ? 'n.d.' : fmt(n.protection_effective_pct) + ' %'}</dd></div>
+      <div><dt>Prix mondial</dt><dd class="num">${n.prix_unitaire_usd_t == null ? 'n.d.' : fmt(n.prix_unitaire_usd_t) + '<small> USD/t</small>'}</dd></div>
+      <div><dt>Croissance des importations</dt><dd class="num">${n.series?.croissance_imports == null ? 'n.d.' : (n.series.croissance_imports > 0 ? '+' : '') + fmt(100 * n.series.croissance_imports, 1) + '<small> %/an</small>'}</dd></div>
     </dl>
+    ${sparkline(n)}
+    ${economics(n, drc)}
     ${p && Math.abs(p.score_lancement - p.score_aujourdhui) > 0.5 ? `<p class="muted">Le score passe de ${fmt(p.score_aujourdhui)} à ${fmt(p.score_lancement)} parce que des intrants critiques auront été lancés avant la vague ${p.vague}.</p>` : ''}
     <section><h3>Statut : la preuve</h3><p>${esc(ev.regle)}. RCA ${fmt(ev.rca, 2)}${ev.rca_hors_27 != null ? ` (hors hydrocarbures : ${fmt(ev.rca_hors_27, 2)})` : ''} ; ${esc(S.model.meta.pays_reference)} : ${fmt(ev.rca_reference, 2)}. Exportations ${usd(ev.exports_usd)}.</p>
       ${ev.note ? `<p class="muted">${esc(ev.note)} ${ev.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a>`).join(' ')}</p>` : ''}
@@ -249,6 +254,36 @@ function sheetHtml(id) {
     <section><h3>Entreprises éligibles (liste indicative, non une désignation)</h3>
       ${firms ? `<ul class="plain">${firms}</ul>` : '<p class="muted">Aucune entreprise proche recensée dans les sources publiques. Cela oriente vers un partenariat ou un investissement nouveau.</p>'}</section>
   </div>`;
+}
+
+// Importations annuelles : barres à l'échelle, axe en millions de dollars.
+function sparkline(n) {
+  const sr = n.series?.imports ?? {}, years = Object.keys(sr).map(Number).sort((a, b) => a - b);
+  if (!years.length) return '';
+  const vals = years.map((y) => sr[y] ?? 0), max = Math.max(...vals);
+  if (!max) return '<p class="muted small">Aucune importation enregistrée de ' + years[0] + ' à ' + years.at(-1) + '.</p>';
+  const W = 520, H = 110, L = 44, B = 18, bw = (W - L) / years.length;
+  const y = (v) => H - B - (H - B - 8) * v / max;
+  const bars = years.map((yr, i) => `<rect x="${L + i * bw + 2}" y="${y(vals[i])}" width="${bw - 4}" height="${H - B - y(vals[i])}" rx="2" fill="var(--st-couvert)"><title>${yr} : ${usd(vals[i])}</title></rect>`).join('');
+  const lab = years.map((yr, i) => (i % 2 === 0 || i === years.length - 1) ? `<text x="${L + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle">${yr}</text>` : '').join('');
+  return `<section><h3>Importations annuelles ${years[0]}-${years.at(-1)}</h3><div class="scroll-x"><svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Importations annuelles">
+    <line x1="${L}" x2="${W}" y1="${y(max)}" y2="${y(max)}" class="grid"/><line x1="${L}" x2="${W}" y1="${H - B}" y2="${H - B}" class="grid"/>
+    <text x="${L - 6}" y="${y(max) + 4}" text-anchor="end">${usd(max).replace(' USD', '')}</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">0</text>
+    ${bars}${lab}</svg></div><p class="muted small">BACI, données miroir, dollars courants.</p></section>`;
+}
+
+// Économie du maillon : valeur ajoutée aux prix mondiaux, DRC et ses composantes, branche de référence.
+function economics(n, drc) {
+  const va = n.valeur_ajoutee, d = n.drc_inputs, m = S.model.meta;
+  if (!va && !d) return '';
+  const ins = (va?.intrants ?? []).map((x) => `${esc(label(x.hs6))} : ${fmt(x.coef_t_par_t, 2)} t à ${fmt(x.prix_usd_t)} USD/t, soit ${pct(x.part_valeur)} de la valeur`).join(' ; ');
+  const taux = m.taux_change?.officiel?.valeur;
+  const comp = d?.travail_dzd_par_usd != null && taux
+    ? `Pour 1 USD produit : travail ${fmt(d.travail_dzd_par_usd, 2)} DZD (${fmt(100 * d.travail_dzd_par_usd / taux, 1)} cents au taux officiel), charge du capital ${fmt(100 * d.capital_usd_par_usd, 1)} cents, valeur ajoutée aux prix mondiaux ${fmt(100 * d.va_part, 1)} cents.` : '';
+  return `<section><h3>Économie du maillon</h3>
+    <p>${va?.part == null ? 'Valeur ajoutée aux prix mondiaux : non disponible.' : va.part <= 0 ? `<strong>Valeur ajoutée négative aux prix mondiaux (${pct(va.part)}) :</strong> les intrants valent plus que le produit.` : `Valeur ajoutée aux prix mondiaux : ${pct(va.part)} de la valeur du produit (${esc(va.methode)}).`}${ins ? ' ' + ins + '.' : ''}</p>
+    ${comp ? `<p class="muted">${comp} DRC ${fmt(drc?.detail?.officiel ?? null, 2)} au taux officiel${drc?.detail?.parallele != null ? `, ${fmt(drc.detail.parallele, 2)} au taux parallèle` : ''}. ${qtag('estimated')}</p>` : ''}
+    ${n.nace ? `<p class="muted small">Branche de référence : ${esc(n.nace.code)}, ${esc(n.nace.libelle)} (Eurostat, UE à 27). Salaire : ONS 2022. Structure de coût européenne : un ordre de grandeur, pas une mesure algérienne.</p>` : ''}</section>`;
 }
 
 // ---------- Vues ----------
@@ -349,7 +384,7 @@ function viewRobustesse() {
     <p class="muted" style="max-width:75ch">Les poids sont tirés au hasard autour du scénario courant, et la feuille de route est refaite à chaque tirage. La barre donne la part des tirages où le produit reste parmi les ${o.topN} premiers.</p>
     <div class="row">${num('tirages', 'Tirages', 50, 2000, 50)}${num('amplitude', 'Amplitude', 0, 2, 0.1)}${num('topN', 'Top', 1, 40, 1)}${num('seed', 'Graine', 1, 99999, 1)}
       <button class="btn primary" id="mc-run">Lancer</button><span id="mc-prog" class="muted small"></span></div>
-    <p class="banner" style="margin:0">La robustesse porte sur les poids, pas sur la qualité des données. ${usesDemo() ? 'Ce scénario utilise des valeurs de démonstration.' : 'DRC, investissement et emplois n\'ont pas de donnée : ils n\'entrent pas dans le calcul.'}</p>
+    <p class="banner" style="margin:0">La robustesse porte sur les poids, pas sur la qualité des données. DRC, intensité en capital et emplois sont des estimations fondées sur la structure des branches européennes.</p>
     ${r ? `${S.mcStale ? '<p class="muted">Les réglages ont changé depuis ce calcul : relancez-le.</p>' : ''}
       <p class="muted small">${r.tirages} tirages, amplitude ${fmt(r.amplitude, 1)}, graine ${r.seed}. Seuils : solide à partir de 80 %, sensible de 40 à 80 %.</p>
       <div class="rob">${rows}</div>
@@ -360,7 +395,7 @@ function viewRobustesse() {
 
 function viewDonnees() {
   const m = S.model.meta, nodes = [...S.model.nodes.values()];
-  const st = nodes.map((n) => `<tr><td>${nodeBtn(n.hs6)}</td><td class="n">${n.hs6}</td><td>${esc(n.stage_label)}</td><td>${stTag(n)}</td><td class="n">${fmt(n.status_evidence.rca, 2)}</td><td class="n">${n.status_evidence.rca_hors_27 == null ? '' : fmt(n.status_evidence.rca_hors_27, 2)}</td><td class="n">${usd(n.imports_usd.raw)}</td><td class="n">${usd(n.status_evidence.exports_usd)}</td><td>${esc(n.status_evidence.regle)} ${n.status_evidence.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a>`).join(' ')}</td></tr>`).join('');
+  const st = nodes.map((n) => `<tr><td>${nodeBtn(n.hs6)}</td><td class="n">${n.hs6}</td><td>${esc(n.stage_label)}</td><td>${stTag(n)}</td><td class="n">${fmt(n.status_evidence.rca, 2)}</td><td class="n">${n.status_evidence.rca_hors_27 == null ? '' : fmt(n.status_evidence.rca_hors_27, 2)}</td><td class="n">${usd(n.imports_usd.raw)}</td><td class="n">${usd(n.status_evidence.exports_usd)}</td><td class="n">${n.series?.croissance_imports == null ? '' : fmt(100 * n.series.croissance_imports, 1) + ' %'}</td><td class="n">${n.valeur_ajoutee?.part == null ? '' : pct(n.valeur_ajoutee.part)}</td><td class="n">${n.protection_effective_pct == null ? '' : fmt(n.protection_effective_pct) + ' %'}</td><td>${esc(n.status_evidence.regle)} ${n.status_evidence.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a>`).join(' ')}</td></tr>`).join('');
   const fiches = S.model.criteria.map((c) => `<div class="fiche"><h3>${esc(c.libelle)} <span class="tag">${FAMILLES[c.famille]}</span> <span class="tag">${c.type === 'calcule' ? 'calculé' : 'donnée'}</span> <span class="tag">couverture ${pct(coverage(c.id))}</span></h3>
     <p>${esc(c.definition)}</p><p class="muted"><strong>Formule.</strong> ${esc(c.formule)}</p>
     <p class="muted"><strong>Source.</strong> ${c.source.url ? `<a href="${esc(c.source.url)}" target="_blank" rel="noopener">${esc(c.source.nom)}</a>` : esc(c.source.nom)}${c.source.millesime ? ', ' + esc(c.source.millesime) : ''}. <strong>Normalisation.</strong> ${esc(c.normalisation.methode)}, ${c.sens === 'plus_haut_plus_favorable' ? 'plus haut = plus favorable' : 'plus bas = plus favorable'}. <strong>Poids par défaut.</strong> ${c.poids_defaut}.</p>
@@ -374,9 +409,9 @@ function viewDonnees() {
     <dl class="kv"><div><dt>Importations de la filière</dt><dd class="num">${usd(m.importations_filiere_usd)}<small> par an, ${pct(m.importations_filiere_usd / m.importations_pays_usd)} du pays</small></dd></div>
       <div><dt>Valeurs réelles</dt><dd class="num">${pct(q.real / tot)}</dd></div><div><dt>Estimées</dt><dd class="num">${pct((q.estimated ?? 0) / tot)}</dd></div><div><dt>Non disponibles</dt><dd class="num">${pct((q.missing ?? 0) / tot)}</dd></div></dl>
     <ul class="plain">${m.avertissements.map((a) => `<li class="muted">${esc(a)}</li>`).join('')}</ul>
-    <p class="muted small">Commerce : BACI (CEPII), HS 2012, moyenne ${esc(m.periode_baci)}. Complexité : Growth Lab. Droits : WITS-TRAINS. Généré le ${esc(m.genere_le)}.</p></div>
+    <p class="muted small">Commerce : BACI (CEPII), HS 2012, moyenne ${esc(m.periode_baci)} ; séries 2012-2024 ; prix mondiaux 2015-2024. Complexité et proximité : calculées sur BACI au niveau HS6 (le Growth Lab, au niveau HS4, sert de contrôle). Structure de coût, emplois, capital : Eurostat (UE à 27, NACE à 4 chiffres). Salaire : ONS 2022. Droits : WITS-TRAINS. Généré le ${esc(m.genere_le)}.</p></div>
   <div class="panel stack"><h2>Statut des produits</h2><p class="muted" style="max-width:75ch">Couvert : RCA ≥ 1. Partiel : production locale attestée. Manquant : importé, sans production attestée. Absent : ni importé ni produit. Les données ne voient que les exportations : une production vendue seulement en Algérie est invisible.</p>
-    <div class="scroll-x"><table><thead><tr><th>Produit</th><th class="n">HS6</th><th>Étape</th><th>Statut</th><th class="n">RCA</th><th class="n">RCA hors hydroc.</th><th class="n">Importations</th><th class="n">Exportations</th><th>Preuve</th></tr></thead><tbody>${st}</tbody></table></div></div>
+    <div class="scroll-x"><table><thead><tr><th>Produit</th><th class="n">HS6</th><th>Étape</th><th>Statut</th><th class="n">RCA</th><th class="n">RCA hors hydroc.</th><th class="n">Importations</th><th class="n">Exportations</th><th class="n">Croiss. import. /an</th><th class="n">VA prix mondiaux</th><th class="n">Protection effective</th><th>Preuve</th></tr></thead><tbody>${st}</tbody></table></div></div>
   <div class="panel stack"><h2>Fiches des critères</h2>${fiches}</div>
   <div class="panel stack"><h2>Couverture des données</h2><p class="muted">R : réel · E : estimé · D : démo · point : non disponible. Colonnes dans l'ordre des fiches ci-dessus.</p>
     <div class="scroll-x"><table class="cov"><thead><tr><th>Produit</th>${S.model.criteria.map((c) => `<th title="${esc(c.libelle)}">${esc(c.id.replace(/^._/, '').slice(0, 9))}</th>`).join('')}</tr></thead><tbody>${cov}</tbody></table></div></div>

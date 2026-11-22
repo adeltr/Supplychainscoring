@@ -28,9 +28,16 @@
   "importations_significatives_usd": 1000000
  },
  "demo": {
-  "autorise": true,
-  "actif_par_defaut": false
+  "autorise": false
  },
+ "drc": {
+  "salaire_net_mensuel_dzd": 43500,
+  "coef_cout_employeur": 1.5,
+  "facteur_productivite": 1.0,
+  "taux_depreciation": 0.07,
+  "cout_du_capital": 0.08
+ },
+ "eur_usd": 1.0722333333333334,
  "donnee_manquante": "renormaliser",
  "presets": {
   "equilibree": {
@@ -124,22 +131,22 @@
   }
  },
  "decompte_qualite": {
-  "real": 276,
-  "missing": 140,
-  "estimated": 90
+  "real": 360,
+  "estimated": 296,
+  "missing": 4
  },
  "decompte_statuts": {
-  "manquant": 23,
-  "partiel": 11,
+  "manquant": 35,
+  "partiel": 13,
   "absent": 7,
   "couvert": 5
  },
- "importations_filiere_usd": 1993828061,
+ "importations_filiere_usd": 2251670419,
  "importations_pays_usd": 39907604829,
  "avertissements": [
-  "Réseau produit-produit publié non trouvé : le graphe est entièrement saisi à la main.",
-  "Distance, PCI et gain d'opportunité sont publiés au niveau HS4.",
-  "DRC, investissement et emplois : aucune source publique ; valeurs de démonstration désactivées par défaut.",
+  "Graphe intrant → produit saisi à la main : les réseaux publiés (O'Clery et al. 2025, Fessina et al. 2025) reposent sur des données d'entreprises confidentielles et ne sont pas diffusés ; celui d'O'Clery est en outre au niveau HS4.",
+  "Proximité, complexité et gain d'opportunité recalculés au niveau HS6 sur BACI ; la valeur HS4 du Growth Lab est conservée pour comparaison.",
+  "Emplois, intensité en capital et DRC estimés sur la structure des branches de l'UE (Eurostat) et le salaire moyen algérien (ONS 2022) : ordres de grandeur, pas des mesures algériennes.",
   "Taux de change parallèle : à saisir par l'utilisateur."
  ],
  "sources": [
@@ -163,6 +170,11 @@
   {
    "nom": "WITS-TRAINS, droits appliqués",
    "url": "https://wits.worldbank.org",
+   "present": true
+  },
+  {
+   "nom": "Eurostat, SBS (sbs_ovw_act), UE à 27, NACE Rév. 2 à 4 chiffres",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
    "present": true
   }
  ]

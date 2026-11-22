@@ -2,11 +2,12 @@ id: c_drc
 famille: cout
 libelle: Coût en ressources domestiques (DRC)
 definition: >
-  Combien de ressources nationales (travail, capital, énergie aux prix
-  intérieurs) il faut dépenser pour économiser un dollar d'importation. En
-  dessous de 1, produire localement coûte moins cher au pays qu'importer.
-formule: "DRC = (coût des facteurs domestiques en DZD / taux de change) / valeur ajoutée aux prix mondiaux en USD"
-source: {nom: "Aucune source publique au niveau HS6 pour l'Algérie", url: null, licence: null, millesime: null}
+  Combien de ressources nationales (travail, capital) il faut dépenser pour
+  économiser un dollar d'importation. En dessous de 1, produire localement
+  coûte moins cher au pays qu'importer. Le résultat dépend du taux de change
+  choisi.
+formule: "DRC = (travail en DZD / taux de change + charge du capital en USD) / valeur ajoutée aux prix mondiaux, par dollar de production. Travail = emplois par dollar (Eurostat) × coût salarial annuel (salaire net ONS 2022 × 12 × 1,5). Capital = (investissement / production) / 7 % × (8 % + 7 %). Valeur ajoutée = 1 − Σ coefficient × prix mondial de l'intrant / prix mondial du produit (BACI 2015-2024) ; à défaut, part de la branche dans l'UE."
+source: {nom: "Eurostat SBS (structure de coût), ONS (salaire moyen 2022), BACI (prix unitaires mondiaux), coefficients techniques de data/manual/edges.csv", url: "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table", licence: null, millesime: "2015-2024"}
 type: calcule
 depend_de: [drc_inputs, taux_de_change]
 normalisation: {methode: bornes, min: 0, max: 2}
@@ -14,7 +15,11 @@ sens: plus_bas_plus_favorable
 poids_defaut: 4
 actif_par_defaut: true
 limites: >
-  Donnée manquante en V1 pour tous les nœuds. Le calcul est en place et réagit
-  au taux de change choisi, mais il ne tourne que sur des valeurs de
-  démonstration, désactivées par défaut. Un vrai DRC demande des comptes
-  d'exploitation par procédé et des prix de référence.
+  DRC indicatif, pas un DRC mesuré : il suppose la technologie européenne
+  (emplois et capital par dollar produit) et des prix de référence mondiaux
+  moyens 2015-2024. Il ignore les coûts propres à l'Algérie (logistique,
+  financement, délais) et valorise l'énergie à son prix mondial, conformément
+  à la méthode, et non au prix intérieur subventionné. Les paramètres
+  (salaire, charges, productivité, coût du capital) se règlent dans
+  config/projet.yaml. Un vrai DRC demande des comptes d'exploitation par
+  procédé.

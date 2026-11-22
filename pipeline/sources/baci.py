@@ -127,3 +127,35 @@ def describe() -> dict:
             h.update(fh.read(1 << 24))  # empreinte des 16 premiers Mo
         d["empreinte_debut_sha256"] = h.hexdigest()
     return d
+
+
+def load_series(years: list[int], focus: int = DZA) -> pd.DataFrame:
+    """Séries annuelles par produit : importations et exportations du pays,
+    valeur et quantité mondiales (pour les prix unitaires).
+
+    Colonnes : t, k, imports, exports, world_v (USD), world_q (tonnes).
+    """
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path = CACHE / f"series_{min(years)}_{max(years)}_{focus}.parquet"
+    if path.exists():
+        return pd.read_parquet(path)
+    _require_zip()
+    parts = []
+    with zipfile.ZipFile(ZIP) as zf:
+        for y in years:
+            with zf.open(f"BACI_HS12_Y{y}_{VERSION}.csv") as fh:
+                f = pd.read_csv(fh, dtype={"k": str}, usecols=["t", "i", "j", "k", "v", "q"],
+                                na_values=["NA", "   NA", "           NA"])
+            f["k"] = f["k"].str.zfill(6)
+            f["v"] *= 1000.0
+            # Prix unitaire : seuls les flux dont la quantité est connue comptent.
+            fq = f[f["q"].notna() & (f["q"] > 0)]
+            w = fq.groupby("k").agg(world_v=("v", "sum"), world_q=("q", "sum"))
+            imp = f[f["j"] == focus].groupby("k")["v"].sum().rename("imports")
+            exp = f[f["i"] == focus].groupby("k")["v"].sum().rename("exports")
+            df = w.join(imp, how="outer").join(exp, how="outer").fillna({"imports": 0.0, "exports": 0.0})
+            df["t"] = y
+            parts.append(df.reset_index())
+    out = pd.concat(parts, ignore_index=True)
+    out.to_parquet(path, index=False)
+    return out

@@ -5,7 +5,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Vapocraquage de l'éthane extrait du gaz naturel"
+  "note": "Vapocraquage de l'éthane extrait du gaz naturel",
+  "coef_t_par_t": 1.25,
+  "coef_source": "rendement du vapocraquage de l'éthane d'environ 80 % ; éthane valorisé au prix du gaz"
  },
  {
   "from": "271000",
@@ -13,7 +15,9 @@
   "kind": "secondaire",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Voie alternative : vapocraquage du naphta"
+  "note": "Voie alternative : vapocraquage du naphta",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "271112",
@@ -21,7 +25,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Déshydrogénation du propane"
+  "note": "Déshydrogénation du propane",
+  "coef_t_par_t": 1.18,
+  "coef_source": "rendement de la déshydrogénation du propane d'environ 85 %"
  },
  {
   "from": "271000",
@@ -29,7 +35,9 @@
   "kind": "secondaire",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Voie alternative : coproduit du vapocraquage et du craquage catalytique"
+  "note": "Voie alternative : coproduit du vapocraquage et du craquage catalytique",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "271000",
@@ -37,7 +45,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Reformage catalytique puis extraction des aromatiques"
+  "note": "Reformage catalytique puis extraction des aromatiques",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "271000",
@@ -45,7 +55,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Reformage catalytique puis séparation des xylènes"
+  "note": "Reformage catalytique puis séparation des xylènes",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "250100",
@@ -53,7 +65,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Électrolyse de la saumure (chlore-soude)"
+  "note": "Électrolyse de la saumure (chlore-soude)",
+  "coef_t_par_t": 1.75,
+  "coef_source": "stœchiométrie NaCl/Cl2 (1,65) plus pertes de saumure"
  },
  {
   "from": "271121",
@@ -61,7 +75,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Reformage du gaz en gaz de synthèse puis synthèse du méthanol"
+  "note": "Reformage du gaz en gaz de synthèse puis synthèse du méthanol",
+  "coef_t_par_t": 0.64,
+  "coef_source": "environ 30 GJ de gaz (PCI 47 GJ/t) par tonne de méthanol"
  },
  {
   "from": "271121",
@@ -69,7 +85,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Gaz vers ammoniac puis urée"
+  "note": "Gaz vers ammoniac puis urée",
+  "coef_t_par_t": 0.5,
+  "coef_source": "gaz de l'ammoniac (0,57 t NH3 par t d'urée) et de l'énergie du procédé"
  },
  {
   "from": "290121",
@@ -77,7 +95,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Alkylation du benzène par l'éthylène puis déshydrogénation"
+  "note": "Alkylation du benzène par l'éthylène puis déshydrogénation",
+  "coef_t_par_t": 0.29,
+  "coef_source": "stœchiométrie (masses molaires) : 28/104 = 0,27 plus pertes"
  },
  {
   "from": "290220",
@@ -85,7 +105,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Benzène de l'éthylbenzène"
+  "note": "Benzène de l'éthylbenzène",
+  "coef_t_par_t": 0.79,
+  "coef_source": "stœchiométrie (masses molaires) : 78/104 = 0,75 plus pertes"
  },
  {
   "from": "290121",
@@ -93,7 +115,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Oxydation en oxyde d'éthylène puis hydratation"
+  "note": "Oxydation en oxyde d'éthylène puis hydratation",
+  "coef_t_par_t": 0.47,
+  "coef_source": "stœchiométrie (masses molaires) : 28/62 = 0,45 plus pertes"
  },
  {
   "from": "290243",
@@ -101,7 +125,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Oxydation du p-xylène"
+  "note": "Oxydation du p-xylène",
+  "coef_t_par_t": 0.67,
+  "coef_source": "stœchiométrie (masses molaires) : 106/166 = 0,64 plus pertes"
  },
  {
   "from": "290511",
@@ -109,7 +135,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Oxydation catalytique du méthanol"
+  "note": "Oxydation catalytique du méthanol",
+  "coef_t_par_t": 0.41,
+  "coef_source": "stœchiométrie 32/30 = 1,07 t par t de formaldéhyde pur, rapportée à la solution commerciale à 37 % (formol)"
  },
  {
   "from": "290121",
@@ -117,7 +145,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polymérisation haute pression de l'éthylène"
+  "note": "Polymérisation haute pression de l'éthylène",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires) : polymérisation sans perte de masse"
  },
  {
   "from": "290121",
@@ -125,7 +155,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polymérisation basse pression de l'éthylène"
+  "note": "Polymérisation basse pression de l'éthylène",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires)"
  },
  {
   "from": "290122",
@@ -133,7 +165,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polymérisation du propène"
+  "note": "Polymérisation du propène",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires)"
  },
  {
   "from": "290250",
@@ -141,7 +175,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polymérisation en suspension du styrène avec agent d'expansion"
+  "note": "Polymérisation en suspension du styrène avec agent d'expansion",
+  "coef_t_par_t": 0.95,
+  "coef_source": "stœchiométrie (masses molaires) ; 5 % d'agent d'expansion"
  },
  {
   "from": "290250",
@@ -149,7 +185,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polymérisation du styrène"
+  "note": "Polymérisation du styrène",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires)"
  },
  {
   "from": "290321",
@@ -157,7 +195,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polymérisation du chlorure de vinyle"
+  "note": "Polymérisation du chlorure de vinyle",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires)"
  },
  {
   "from": "291736",
@@ -165,7 +205,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Polycondensation de l'acide téréphtalique"
+  "note": "Polycondensation de l'acide téréphtalique",
+  "coef_t_par_t": 0.87,
+  "coef_source": "stœchiométrie (masses molaires) : 166/192 = 0,86"
  },
  {
   "from": "290531",
@@ -173,7 +215,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Diol de la polycondensation"
+  "note": "Diol de la polycondensation",
+  "coef_t_par_t": 0.34,
+  "coef_source": "stœchiométrie (masses molaires) : 62/192 = 0,32 plus excès"
  },
  {
   "from": "291211",
@@ -181,7 +225,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Condensation urée-formaldéhyde"
+  "note": "Condensation urée-formaldéhyde",
+  "coef_t_par_t": 0.75,
+  "coef_source": "résine liquide à 65 % d'extrait sec, rapport molaire F/U 1,5 : 0,28 t de formaldéhyde pur, soit 0,75 t de formol à 37 %"
  },
  {
   "from": "310210",
@@ -189,7 +235,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Urée de la condensation"
+  "note": "Urée de la condensation",
+  "coef_t_par_t": 0.37,
+  "coef_source": "résine liquide à 65 % d'extrait sec, rapport molaire F/U 1,5 : 0,37 t d'urée"
  },
  {
   "from": "390120",
@@ -197,7 +245,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion de tubes ; le PEHD est la résine de base"
+  "note": "Extrusion de tubes ; le PEHD est la résine de base",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "280300",
@@ -205,7 +255,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Noir de carbone pour la tenue aux ultraviolets"
+  "note": "Noir de carbone pour la tenue aux ultraviolets",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390210",
@@ -213,7 +265,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion de tubes"
+  "note": "Extrusion de tubes",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390410",
@@ -221,7 +275,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion de tubes"
+  "note": "Extrusion de tubes",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "381230",
@@ -229,7 +285,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Stabilisants thermiques du PVC"
+  "note": "Stabilisants thermiques du PVC",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390110",
@@ -237,7 +295,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion-soufflage de films ; le PEBD est la résine de base"
+  "note": "Extrusion-soufflage de films ; le PEBD est la résine de base",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390120",
@@ -245,7 +305,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Résine complémentaire des films"
+  "note": "Résine complémentaire des films",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "381230",
@@ -253,7 +315,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Antioxydants et stabilisants"
+  "note": "Antioxydants et stabilisants",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390210",
@@ -261,7 +325,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion et étirage de films"
+  "note": "Extrusion et étirage de films",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390410",
@@ -269,7 +335,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Calandrage ou extrusion"
+  "note": "Calandrage ou extrusion",
+  "coef_t_par_t": 0.72,
+  "coef_source": "formulation PVC souple : 28 % de plastifiant"
  },
  {
   "from": "291732",
@@ -277,7 +345,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Le PVC souple exige un plastifiant (au moins 6 % dans la définition du code)"
+  "note": "Le PVC souple exige un plastifiant (au moins 6 % dans la définition du code)",
+  "coef_t_par_t": 0.3,
+  "coef_source": "formulation PVC souple"
  },
  {
   "from": "390760",
@@ -285,7 +355,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion et bi-étirage"
+  "note": "Extrusion et bi-étirage",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390311",
@@ -293,7 +365,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Moulage du polystyrène expansible"
+  "note": "Moulage du polystyrène expansible",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390410",
@@ -301,7 +375,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection de raccords"
+  "note": "Injection de raccords",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390210",
@@ -309,7 +385,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Raccords en polypropylène"
+  "note": "Raccords en polypropylène",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390410",
@@ -317,7 +395,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Enduction ou calandrage"
+  "note": "Enduction ou calandrage",
+  "coef_t_par_t": 0.72,
+  "coef_source": "formulation PVC souple"
  },
  {
   "from": "291732",
@@ -325,7 +405,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Plastifiant des revêtements souples"
+  "note": "Plastifiant des revêtements souples",
+  "coef_t_par_t": 0.3,
+  "coef_source": "formulation PVC souple"
  },
  {
   "from": "390210",
@@ -333,7 +415,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection"
+  "note": "Injection",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390120",
@@ -341,7 +425,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection de caisses en PEHD"
+  "note": "Injection de caisses en PEHD",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390110",
@@ -349,7 +435,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion-soufflage de gaine puis soudure"
+  "note": "Extrusion-soufflage de gaine puis soudure",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390120",
@@ -357,7 +445,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Sacs en PEHD"
+  "note": "Sacs en PEHD",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390760",
@@ -365,7 +455,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection-soufflage de préformes"
+  "note": "Injection-soufflage de préformes",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390120",
@@ -373,7 +465,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion-soufflage de flacons en PEHD"
+  "note": "Extrusion-soufflage de flacons en PEHD",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390120",
@@ -381,7 +475,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection ou compression de bouchons"
+  "note": "Injection ou compression de bouchons",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390210",
@@ -389,7 +485,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Bouchons en polypropylène"
+  "note": "Bouchons en polypropylène",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390210",
@@ -397,7 +495,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection"
+  "note": "Injection",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390120",
@@ -405,7 +505,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Rotomoulage ou extrusion-soufflage"
+  "note": "Rotomoulage ou extrusion-soufflage",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390410",
@@ -413,7 +515,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Extrusion de profilés"
+  "note": "Extrusion de profilés",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "320611",
@@ -421,7 +525,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Pigment blanc des profilés"
+  "note": "Pigment blanc des profilés",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "381230",
@@ -429,7 +535,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Stabilisants thermiques"
+  "note": "Stabilisants thermiques",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "390210",
@@ -437,7 +545,9 @@
   "kind": "critique",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection ; code hétérogène donc lien indicatif"
+  "note": "Injection ; code hétérogène donc lien indicatif",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
  },
  {
   "from": "390120",
@@ -445,7 +555,9 @@
   "kind": "secondaire",
   "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
   "source_verifiee_en_ligne": false,
-  "note": "Injection ; code hétérogène donc lien indicatif"
+  "note": "Injection ; code hétérogène donc lien indicatif",
+  "coef_t_par_t": null,
+  "coef_source": null
  },
  {
   "from": "290121",
@@ -453,7 +565,9 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Chloration de l'éthylène en dichlorure d'éthylène puis craquage (intermédiaire non isolé ici)"
+  "note": "Chloration de l'éthylène en dichlorure d'éthylène puis craquage (intermédiaire non isolé ici)",
+  "coef_t_par_t": 0.46,
+  "coef_source": "stœchiométrie (masses molaires) : 28/62,5 = 0,45 plus pertes"
  },
  {
   "from": "280110",
@@ -461,6 +575,228 @@
   "kind": "critique",
   "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
   "source_verifiee_en_ligne": false,
-  "note": "Chlore de la chloration de l'éthylène"
+  "note": "Chlore de la chloration de l'éthylène",
+  "coef_t_par_t": 0.58,
+  "coef_source": "stœchiométrie (masses molaires) : 35,5/62,5 = 0,57 plus pertes"
+ },
+ {
+  "from": "290121",
+  "to": "390190",
+  "kind": "critique",
+  "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
+  "source_verifiee_en_ligne": false,
+  "note": "Polymérisation de l'éthylène avec comonomères",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires)"
+ },
+ {
+  "from": "290122",
+  "to": "390230",
+  "kind": "critique",
+  "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
+  "source_verifiee_en_ligne": false,
+  "note": "Copolymérisation du propène",
+  "coef_t_par_t": 1.01,
+  "coef_source": "stœchiométrie (masses molaires)"
+ },
+ {
+  "from": "290121",
+  "to": "390230",
+  "kind": "secondaire",
+  "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
+  "source_verifiee_en_ligne": false,
+  "note": "Comonomère éthylène (copolymères statistiques et à impact)",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "381519",
+  "to": "390110",
+  "kind": "secondaire",
+  "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
+  "source_verifiee_en_ligne": false,
+  "note": "Catalyseur consommé en très faible quantité ; importé et substituable entre fournisseurs",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "381519",
+  "to": "390120",
+  "kind": "secondaire",
+  "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
+  "source_verifiee_en_ligne": false,
+  "note": "Catalyseur Ziegler-Natta ou chrome ; très faible quantité",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "381519",
+  "to": "390210",
+  "kind": "secondaire",
+  "source": "Weissermel K., Arpe H.-J., Industrial Organic Chemistry, 4e éd., Wiley-VCH, 2003 (procédés de la pétrochimie de base)",
+  "source_verifiee_en_ligne": false,
+  "note": "Catalyseur Ziegler-Natta ; très faible quantité",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "390410",
+  "to": "390421",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Compoundage de la résine PVC avec stabilisants",
+  "coef_t_par_t": 0.97,
+  "coef_source": "compound rigide : 3 % d'additifs"
+ },
+ {
+  "from": "381230",
+  "to": "390421",
+  "kind": "secondaire",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Stabilisants thermiques",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "390410",
+  "to": "390422",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Compoundage de la résine PVC",
+  "coef_t_par_t": 0.72,
+  "coef_source": "compound souple : 28 % de plastifiant"
+ },
+ {
+  "from": "291732",
+  "to": "390422",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Plastifiant (au moins 6 % selon la définition du code)",
+  "coef_t_par_t": 0.3,
+  "coef_source": "compound souple"
+ },
+ {
+  "from": "390110",
+  "to": "391732",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Extrusion de tubes souples en PE basse densité",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390410",
+  "to": "391732",
+  "kind": "secondaire",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Tubes souples en PVC plastifié",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "390210",
+  "to": "391990",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Film de polypropylène bi-orienté, support des rubans adhésifs",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390319",
+  "to": "392030",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Extrusion de films de polystyrène",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390210",
+  "to": "392329",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Bandelettes de polypropylène tissées (raffia)",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390210",
+  "to": "392340",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Injection",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390210",
+  "to": "392390",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Injection ou thermoformage ; code hétérogène donc lien indicatif",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390120",
+  "to": "392390",
+  "kind": "secondaire",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Injection en PEHD",
+  "coef_t_par_t": null,
+  "coef_source": null
+ },
+ {
+  "from": "390210",
+  "to": "392490",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Injection",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390410",
+  "to": "392590",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Extrusion de profilés et accessoires",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390210",
+  "to": "392610",
+  "kind": "critique",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Injection",
+  "coef_t_par_t": 1.03,
+  "coef_source": "rendement de transformation (pertes de 3 %)"
+ },
+ {
+  "from": "390319",
+  "to": "392610",
+  "kind": "secondaire",
+  "source": "PlasticsEurope, Eco-profiles of the European plastics industry ; Ullmann's Encyclopedia of Industrial Chemistry, article Plastics, Processing (procédés de transformation)",
+  "source_verifiee_en_ligne": false,
+  "note": "Injection de polystyrène",
+  "coef_t_par_t": null,
+  "coef_source": null
  }
 ]

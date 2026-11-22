@@ -12,7 +12,8 @@ import jsonschema
 import yaml
 
 from pipeline.build import assemble
-from pipeline.sources import baci, growthlab, wits, worldbank
+from pipeline.build import complexity
+from pipeline.sources import baci, eurostat, growthlab, wits, worldbank
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "out"
@@ -32,9 +33,18 @@ def main() -> None:
     gl = growthlab.load(cfg["pays"]["iso3"], cfg["annee_growthlab"])
     import pandas as pd
     codes = list(pd.read_csv(ROOT / "data" / "manual" / "nodes.csv", dtype=str)["hs6"])
+    y0, y1 = cfg["annees_series"]
+    hs_nace = pd.read_csv(ROOT / "data" / "manual" / "hs_nace.csv", dtype=str)
+    naces = sorted(set(hs_nace["nace"]) | set(hs_nace["nace_parent"]) | {c for v in eurostat.CHILDREN.values() for c in v})
+    extra = {
+        "complexity": complexity.compute(trade["exports"], cfg["pays"]["baci"]),
+        "series": baci.load_series(list(range(y0, y1 + 1)), cfg["pays"]["baci"]),
+        "sbs": eurostat.fill_by_difference(eurostat.sbs(naces)),
+        "eurusd": eurostat.eur_usd(tuple(cfg["annees_baci"])),
+    }
     outputs = assemble.build_all(cfg, trade, ctry, gl, wits.load(codes),
-                                 worldbank.official_rate(cfg["pays"]["iso3"]), baci.rca)
-    outputs["meta"]["sources"] = [baci.describe(), growthlab.describe(), wits.describe()]
+                                 worldbank.official_rate(cfg["pays"]["iso3"]), baci.rca, extra)
+    outputs["meta"]["sources"] = [baci.describe(), growthlab.describe(), wits.describe(), eurostat.describe()]
     validate(outputs)
     OUT.mkdir(parents=True, exist_ok=True)
     for name, data in outputs.items():

@@ -97,7 +97,7 @@ test('DRC : même nœud, deux taux de change', async () => {
   approx(c('parallele').raw, 0.75);
   approx(c('officiel').norm, 25);   // 100 − 100 × 1,5 / 2
   approx(c('parallele').norm, 62.5);
-  assert.deepEqual(c('officiel').detail, { officiel: 1.5, parallele: 0.75 });
+  assert.deepEqual([c('officiel').detail.officiel, c('officiel').detail.parallele], [1.5, 0.75]);
 });
 
 test('DRC sans donnée : manquant, sauf valeurs de démonstration activées et marquées', async () => {
@@ -136,4 +136,21 @@ test('extensibilité : un critère ajouté par fichiers seuls est noté', async 
 test('critère calculé sans module : erreur explicite', async () => {
   const criteria = [{ id: 'x_absent', type: 'calcule', normalisation: { methode: 'direct' }, sens: 'plus_haut_plus_favorable', poids_defaut: 3 }];
   await assert.rejects(createModel({ nodes: [node('X', 'manquant')], edges: [], capacities: [], criteria, firms: [], meta: meta() }));
+});
+
+test('DRC indicatif : composantes travail, capital et valeur ajoutée', async () => {
+  // travail 1,316 DZD par USD produit ; capital 0,08 USD ; VA 20 % de la valeur.
+  // Taux 100 : (0,01316 + 0,08) / 0,2 = 0,4658 ; taux 200 : (0,00658 + 0,08) / 0,2 = 0,4329.
+  const criteria = [{ id: 'c_drc', type: 'calcule', famille: 'cout', normalisation: { methode: 'bornes', min: 0, max: 2 }, sens: 'plus_bas_plus_favorable', poids_defaut: 3, actif_par_defaut: true }];
+  const n = node('X', 'manquant');
+  n.drc_inputs = { travail_dzd_par_usd: 1.316, capital_usd_par_usd: 0.08, va_part: 0.2, quality: 'estimated' };
+  const neg = node('Y', 'manquant');
+  neg.drc_inputs = { travail_dzd_par_usd: 1, capital_usd_par_usd: 0.1, va_part: -0.1, quality: 'estimated' };
+  const m = await createModel({ nodes: [n, neg], edges: [], capacities: [], criteria, firms: [], meta: meta() });
+  const c = (taux, id = 'X') => scoreAll(m, scenario(m, { taux_change: taux }), new Set()).get(id).contributions[0];
+  approx(c('officiel').raw, 0.4658);
+  approx(c('parallele').raw, 0.4329);
+  assert.equal(c('officiel').quality, 'estimated');
+  assert.equal(c('officiel', 'Y').raw, Infinity);   // VA négative : DRC infini
+  assert.equal(c('officiel', 'Y').norm, 0);
 });

@@ -63,6 +63,13 @@
      "fabrique déjà ce produit"
     ]
    },
+   "381519": {
+    "score": 40,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
    "390110": {
     "score": 35,
     "reasons": [
@@ -74,6 +81,13 @@
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
+    ]
+   },
+   "390190": {
+    "score": 35,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Polyéthylène haute densité (densité ≥ 0.94) (+25)",
+     "exporte déjà (+10)"
     ]
    },
    "390910": {
@@ -124,6 +138,13 @@
      "exporte déjà (+10)"
     ]
    },
+   "392390": {
+    "score": 40,
+    "reasons": [
+     "fabrique un intrant du produit : Polyéthylène haute densité (densité ≥ 0.94) (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
    "392510": {
     "score": 40,
     "reasons": [
@@ -160,9 +181,16 @@
     "url": "https://www.zawya.com/en/projects/bri/chinese-firm-to-prepare-study-for-algeria-petrochem-project-cjt0dj17",
     "date": "non datée",
     "nature": "presse"
+   },
+   {
+    "id": "S16",
+    "titre": "Algérie Eco - Sonatrach publie son rapport annuel 2024 (CP2K : 34 198 t de PEHD produites en 2024, +101 %)",
+    "url": "https://algerie-eco.com/2025/12/03/sonatrach-publie-son-rapport-annuel-2024/",
+    "date": "2025-12",
+    "nature": "presse (rapport annuel d'entreprise)"
    }
   ],
-  "note": "PEHD au CP2K : fonctionnement non confirmé ; vapocraqueur à l'étude"
+  "note": "PEHD au CP2K : 34 198 t en 2024 (S16) ; vapocraqueur à l'étude"
  },
  {
   "id": "f02",
@@ -227,6 +255,20 @@
    "source": null
   },
   "proximity": {
+   "280300": {
+    "score": 40,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
+   "381230": {
+    "score": 40,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
    "390120": {
     "score": 40,
     "reasons": [
@@ -238,20 +280,6 @@
     "score": 40,
     "reasons": [
      "importe ce produit comme intrant : intérêt à l'intégrer (+30)",
-     "exporte déjà (+10)"
-    ]
-   },
-   "381230": {
-    "score": 40,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)",
-     "exporte déjà (+10)"
-    ]
-   },
-   "280300": {
-    "score": 40,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)",
      "exporte déjà (+10)"
     ]
    },
@@ -272,6 +300,13 @@
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
+    ]
+   },
+   "391732": {
+    "score": 35,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Tubes rigides en polyéthylène, Tubes rigides en PVC (+25)",
+     "exporte déjà (+10)"
     ]
    },
    "391740": {
@@ -321,6 +356,18 @@
    "source": null
   },
   "proximity": {
+   "280300": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
+   "381230": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
    "390120": {
     "score": 30,
     "reasons": [
@@ -339,18 +386,6 @@
      "importe ce produit comme intrant : intérêt à l'intégrer (+30)"
     ]
    },
-   "381230": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
-    ]
-   },
-   "280300": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
-    ]
-   },
    "391721": {
     "score": 100,
     "reasons": [
@@ -367,6 +402,12 @@
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
+    ]
+   },
+   "391732": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Tubes rigides en polyéthylène, Tubes rigides en PVC, Accessoires de tuyauterie en plastique (+25)"
     ]
    },
    "391740": {
@@ -407,6 +448,18 @@
    "source": null
   },
   "proximity": {
+   "280300": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
+   "381230": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
    "390120": {
     "score": 30,
     "reasons": [
@@ -417,18 +470,6 @@
     "score": 30,
     "reasons": [
      "importe ce produit comme intrant : intérêt à l'intégrer (+30)"
-    ]
-   },
-   "381230": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
-    ]
-   },
-   "280300": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
     ]
    },
    "391721": {
@@ -447,6 +488,12 @@
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
+    ]
+   },
+   "391732": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Tubes rigides en polyéthylène, Tubes rigides en PVC (+25)"
     ]
    },
    "391740": {
@@ -524,16 +571,37 @@
      "exporte déjà (+10)"
     ]
    },
+   "392329": {
+    "score": 35,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique, Bouchons, couvercles et capsules en plastique (+25)",
+     "exporte déjà (+10)"
+    ]
+   },
    "392330": {
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
     ]
    },
+   "392340": {
+    "score": 35,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique, Bouchons, couvercles et capsules en plastique (+25)",
+     "exporte déjà (+10)"
+    ]
+   },
    "392350": {
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
+    ]
+   },
+   "392390": {
+    "score": 35,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique, Bouchons, couvercles et capsules en plastique (+25)",
+     "exporte déjà (+10)"
     ]
    }
   },
@@ -590,13 +658,31 @@
      "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique (+25)"
     ]
    },
+   "392329": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique (+25)"
+    ]
+   },
    "392330": {
     "score": 100,
     "reasons": [
      "fabrique déjà ce produit"
     ]
    },
+   "392340": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique (+25)"
+    ]
+   },
    "392350": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique (+25)"
+    ]
+   },
+   "392390": {
     "score": 25,
     "reasons": [
      "fabrique un produit de la même position HS4 : Bouteilles, flacons et bonbonnes en plastique (+25)"
@@ -633,6 +719,12 @@
    "source": null
   },
   "proximity": {
+   "381230": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
    "390110": {
     "score": 30,
     "reasons": [
@@ -645,12 +737,6 @@
      "importe ce produit comme intrant : intérêt à l'intégrer (+30)"
     ]
    },
-   "381230": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
-    ]
-   },
    "392010": {
     "score": 100,
     "reasons": [
@@ -658,6 +744,12 @@
     ]
    },
    "392020": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Films et feuilles en polyéthylène (+25)"
+    ]
+   },
+   "392030": {
     "score": 25,
     "reasons": [
      "fabrique un produit de la même position HS4 : Films et feuilles en polyéthylène (+25)"
@@ -707,6 +799,12 @@
    "source": null
   },
   "proximity": {
+   "381230": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
    "390110": {
     "score": 30,
     "reasons": [
@@ -719,12 +817,6 @@
      "importe ce produit comme intrant : intérêt à l'intégrer (+30)"
     ]
    },
-   "381230": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
-    ]
-   },
    "392010": {
     "score": 100,
     "reasons": [
@@ -732,6 +824,12 @@
     ]
    },
    "392020": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Films et feuilles en polyéthylène (+25)"
+    ]
+   },
+   "392030": {
     "score": 25,
     "reasons": [
      "fabrique un produit de la même position HS4 : Films et feuilles en polyéthylène (+25)"
@@ -761,13 +859,31 @@
      "fabrique déjà ce produit"
     ]
    },
+   "392329": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Sacs et sachets en polyéthylène (+25)"
+    ]
+   },
    "392330": {
     "score": 25,
     "reasons": [
      "fabrique un produit de la même position HS4 : Sacs et sachets en polyéthylène (+25)"
     ]
    },
+   "392340": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Sacs et sachets en polyéthylène (+25)"
+    ]
+   },
    "392350": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Sacs et sachets en polyéthylène (+25)"
+    ]
+   },
+   "392390": {
     "score": 25,
     "reasons": [
      "fabrique un produit de la même position HS4 : Sacs et sachets en polyéthylène (+25)"
@@ -803,6 +919,12 @@
    "source": null
   },
   "proximity": {
+   "381230": {
+    "score": 30,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)"
+    ]
+   },
    "390110": {
     "score": 30,
     "reasons": [
@@ -815,12 +937,6 @@
      "fabrique un produit qui l'utilise (+30)"
     ]
    },
-   "381230": {
-    "score": 30,
-    "reasons": [
-     "fabrique un produit qui l'utilise (+30)"
-    ]
-   },
    "392010": {
     "score": 100,
     "reasons": [
@@ -828,6 +944,12 @@
     ]
    },
    "392020": {
+    "score": 25,
+    "reasons": [
+     "fabrique un produit de la même position HS4 : Films et feuilles en polyéthylène (+25)"
+    ]
+   },
+   "392030": {
     "score": 25,
     "reasons": [
      "fabrique un produit de la même position HS4 : Films et feuilles en polyéthylène (+25)"
@@ -890,5 +1012,119 @@
    }
   ],
   "note": "Projet de formaldéhyde à Mostaganem"
+ },
+ {
+  "id": "f12",
+  "name": "AFC Recyclage (Aïn Defla)",
+  "statut": "privé",
+  "products": [
+   "390760"
+  ],
+  "imported_inputs": [],
+  "exports": [
+   "390760"
+  ],
+  "projets": [],
+  "financial_capacity": {
+   "raw": null,
+   "quality": "missing",
+   "source": null
+  },
+  "proximity": {
+   "290531": {
+    "score": 40,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
+   "291736": {
+    "score": 40,
+    "reasons": [
+     "fabrique un produit qui l'utilise (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
+   "390760": {
+    "score": 100,
+    "reasons": [
+     "fabrique déjà ce produit"
+    ]
+   },
+   "392062": {
+    "score": 40,
+    "reasons": [
+     "fabrique un intrant du produit : Poly(éthylène téréphtalate) (PET) (+30)",
+     "exporte déjà (+10)"
+    ]
+   },
+   "392330": {
+    "score": 40,
+    "reasons": [
+     "fabrique un intrant du produit : Poly(éthylène téréphtalate) (PET) (+30)",
+     "exporte déjà (+10)"
+    ]
+   }
+  },
+  "sources": [
+   {
+    "id": "S17",
+    "titre": "Algérie Eco - Aïn Defla : 516 tonnes d'aluminium et de polyéthylène téréphtalate exportées (feuilles de PET recyclé)",
+    "url": "https://algerie-eco.com/2024/09/28/ain-defla-516-tonnes-daluminium-et-de-polyethylene-terephtalate-exportees-en-septembre/",
+    "date": "2024-09",
+    "nature": "presse"
+   }
+  ],
+  "note": "PET recyclé (feuilles) ; activité citée par la presse locale, volumes non publiés"
+ },
+ {
+  "id": "f13",
+  "name": "ENASEL (Entreprise nationale des sels)",
+  "statut": "public",
+  "products": [
+   "250100"
+  ],
+  "imported_inputs": [],
+  "exports": [
+   "250100"
+  ],
+  "projets": [],
+  "financial_capacity": {
+   "raw": null,
+   "quality": "missing",
+   "source": null
+  },
+  "proximity": {
+   "250100": {
+    "score": 100,
+    "reasons": [
+     "fabrique déjà ce produit"
+    ]
+   },
+   "280110": {
+    "score": 40,
+    "reasons": [
+     "fabrique un intrant du produit : Sel (chlorure de sodium) (+30)",
+     "exporte déjà (+10)"
+    ]
+   }
+  },
+  "sources": [
+   {
+    "id": "S22",
+    "titre": "Algérie Eco - Inauguration d'une usine de sel raffiné à Biskra (ENASEL ; besoins nationaux d'environ 575 000 t, dont 48 % importés selon le ministère des Mines)",
+    "url": "https://algerie-eco.com/2021/01/06/inauguration-samedi-dune-usine-de-sel-raffine-a-biskra/",
+    "date": "2021-01",
+    "nature": "presse"
+   },
+   {
+    "id": "S23",
+    "titre": "Algérie Eco - Enasel : exportation de sel vers le Niger (9 600 t)",
+    "url": "https://algerie-eco.com/?p=150021",
+    "date": "2021",
+    "nature": "presse"
+   }
+  ],
+  "note": "Volumes de production non publiés ; utilisateur potentiel de la filière chlore"
  }
 ]

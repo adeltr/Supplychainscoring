@@ -14,8 +14,18 @@ taux_change:
   parallele: {valeur: null, source: null, date: null}   # à saisir par l'utilisateur : aucune source officielle
 donnee_manquante: renormaliser   # critère retiré pour le nœud, poids renormalisés
 intrants_critiques: nombre        # part en nombre d'intrants, non pondérée par la valeur
-demo: {autorise: true, actif_par_defaut: false}   # valeurs de démonstration : désactivées par défaut
+demo: {autorise: false}   # plus de valeurs de démonstration : les trois critères ont une estimation sourcée
 parametres:
   taux_protection_pct: 30         # taux hypothétique utilisé pour chiffrer le surcoût aval
   part_intrants_dans_valeur: 0.6  # hypothèse pour les importations évitées nettes
   seuil_part_ue_pct: 50           # exposition à l'Accord d'association
+
+# DRC indicatif : structure de coût des branches de l'UE (Eurostat) et facteurs algériens.
+drc:
+  salaire_net_mensuel_dzd: 43500     # ONS, enquête salaires 2022 (source S18), moyenne nationale
+  coef_cout_employeur: 1.5           # hypothèse : charges patronales (CNAS 26 %) et retenues salariales
+  facteur_productivite: 1.0          # hypothèse : emploi par unité produite égal à celui de l'UE (borne basse)
+  taux_depreciation: 0.07            # hypothèse : capital = investissement annuel / 7 %
+  cout_du_capital: 0.08              # hypothèse : coût d'opportunité réel du capital
+annees_series: [2012, 2024]
+annees_prix: [2015, 2024]       # prix unitaires mondiaux : moyenne longue, pour ne pas dépendre du pic gazier de 2022

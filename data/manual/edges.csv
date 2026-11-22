@@ -1,59 +1,81 @@
-from,to,kind,source,note
-271121,290121,critique,WA,Vapocraquage de l'éthane extrait du gaz naturel
-271000,290121,secondaire,WA,Voie alternative : vapocraquage du naphta
-271112,290122,critique,WA,Déshydrogénation du propane
-271000,290122,secondaire,WA,Voie alternative : coproduit du vapocraquage et du craquage catalytique
-271000,290220,critique,WA,Reformage catalytique puis extraction des aromatiques
-271000,290243,critique,WA,Reformage catalytique puis séparation des xylènes
-250100,280110,critique,WA,Électrolyse de la saumure (chlore-soude)
-271121,290511,critique,WA,Reformage du gaz en gaz de synthèse puis synthèse du méthanol
-271121,310210,critique,WA,Gaz vers ammoniac puis urée
-290121,290250,critique,WA,Alkylation du benzène par l'éthylène puis déshydrogénation
-290220,290250,critique,WA,Benzène de l'éthylbenzène
-290121,290531,critique,WA,Oxydation en oxyde d'éthylène puis hydratation
-290243,291736,critique,WA,Oxydation du p-xylène
-290511,291211,critique,WA,Oxydation catalytique du méthanol
-290121,390110,critique,WA,Polymérisation haute pression de l'éthylène
-290121,390120,critique,WA,Polymérisation basse pression de l'éthylène
-290122,390210,critique,WA,Polymérisation du propène
-290250,390311,critique,WA,Polymérisation en suspension du styrène avec agent d'expansion
-290250,390319,critique,WA,Polymérisation du styrène
-290321,390410,critique,WA,Polymérisation du chlorure de vinyle
-291736,390760,critique,WA,Polycondensation de l'acide téréphtalique
-290531,390760,critique,WA,Diol de la polycondensation
-291211,390910,critique,WA,Condensation urée-formaldéhyde
-310210,390910,critique,WA,Urée de la condensation
-390120,391721,critique,PE,Extrusion de tubes ; le PEHD est la résine de base
-280300,391721,secondaire,PE,Noir de carbone pour la tenue aux ultraviolets
-390210,391722,critique,PE,Extrusion de tubes
-390410,391723,critique,PE,Extrusion de tubes
-381230,391723,secondaire,PE,Stabilisants thermiques du PVC
-390110,392010,critique,PE,Extrusion-soufflage de films ; le PEBD est la résine de base
-390120,392010,secondaire,PE,Résine complémentaire des films
-381230,392010,secondaire,PE,Antioxydants et stabilisants
-390210,392020,critique,PE,Extrusion et étirage de films
-390410,392043,critique,PE,Calandrage ou extrusion
-291732,392043,critique,PE,Le PVC souple exige un plastifiant (au moins 6 % dans la définition du code)
-390760,392062,critique,PE,Extrusion et bi-étirage
-390311,392111,critique,PE,Moulage du polystyrène expansible
-390410,391740,critique,PE,Injection de raccords
-390210,391740,secondaire,PE,Raccords en polypropylène
-390410,391810,critique,PE,Enduction ou calandrage
-291732,391810,critique,PE,Plastifiant des revêtements souples
-390210,392310,critique,PE,Injection
-390120,392310,secondaire,PE,Injection de caisses en PEHD
-390110,392321,critique,PE,Extrusion-soufflage de gaine puis soudure
-390120,392321,secondaire,PE,Sacs en PEHD
-390760,392330,critique,PE,Injection-soufflage de préformes
-390120,392330,secondaire,PE,Extrusion-soufflage de flacons en PEHD
-390120,392350,critique,PE,Injection ou compression de bouchons
-390210,392350,secondaire,PE,Bouchons en polypropylène
-390210,392410,critique,PE,Injection
-390120,392510,critique,PE,Rotomoulage ou extrusion-soufflage
-390410,392520,critique,PE,Extrusion de profilés
-320611,392520,secondaire,PE,Pigment blanc des profilés
-381230,392520,secondaire,PE,Stabilisants thermiques
-390210,392690,critique,PE,Injection ; code hétérogène donc lien indicatif
-390120,392690,secondaire,PE,Injection ; code hétérogène donc lien indicatif
-290121,290321,critique,WA,Chloration de l'éthylène en dichlorure d'éthylène puis craquage (intermédiaire non isolé ici)
-280110,290321,critique,WA,Chlore de la chloration de l'éthylène
+from,to,kind,source,note,coef_t_par_t,coef_source
+271121,290121,critique,WA,Vapocraquage de l'éthane extrait du gaz naturel,1.25,rendement du vapocraquage de l'éthane d'environ 80 % ; éthane valorisé au prix du gaz
+271000,290121,secondaire,WA,Voie alternative : vapocraquage du naphta,,
+271112,290122,critique,WA,Déshydrogénation du propane,1.18,rendement de la déshydrogénation du propane d'environ 85 %
+271000,290122,secondaire,WA,Voie alternative : coproduit du vapocraquage et du craquage catalytique,,
+271000,290220,critique,WA,Reformage catalytique puis extraction des aromatiques,,
+271000,290243,critique,WA,Reformage catalytique puis séparation des xylènes,,
+250100,280110,critique,WA,Électrolyse de la saumure (chlore-soude),1.75,"stœchiométrie NaCl/Cl2 (1,65) plus pertes de saumure"
+271121,290511,critique,WA,Reformage du gaz en gaz de synthèse puis synthèse du méthanol,0.64,environ 30 GJ de gaz (PCI 47 GJ/t) par tonne de méthanol
+271121,310210,critique,WA,Gaz vers ammoniac puis urée,0.5,"gaz de l'ammoniac (0,57 t NH3 par t d'urée) et de l'énergie du procédé"
+290121,290250,critique,WA,Alkylation du benzène par l'éthylène puis déshydrogénation,0.29,"stœchiométrie (masses molaires) : 28/104 = 0,27 plus pertes"
+290220,290250,critique,WA,Benzène de l'éthylbenzène,0.79,"stœchiométrie (masses molaires) : 78/104 = 0,75 plus pertes"
+290121,290531,critique,WA,Oxydation en oxyde d'éthylène puis hydratation,0.47,"stœchiométrie (masses molaires) : 28/62 = 0,45 plus pertes"
+290243,291736,critique,WA,Oxydation du p-xylène,0.67,"stœchiométrie (masses molaires) : 106/166 = 0,64 plus pertes"
+290511,291211,critique,WA,Oxydation catalytique du méthanol,0.41,"stœchiométrie 32/30 = 1,07 t par t de formaldéhyde pur, rapportée à la solution commerciale à 37 % (formol)"
+290121,390110,critique,WA,Polymérisation haute pression de l'éthylène,1.01,stœchiométrie (masses molaires) : polymérisation sans perte de masse
+290121,390120,critique,WA,Polymérisation basse pression de l'éthylène,1.01,stœchiométrie (masses molaires)
+290122,390210,critique,WA,Polymérisation du propène,1.01,stœchiométrie (masses molaires)
+290250,390311,critique,WA,Polymérisation en suspension du styrène avec agent d'expansion,0.95,stœchiométrie (masses molaires) ; 5 % d'agent d'expansion
+290250,390319,critique,WA,Polymérisation du styrène,1.01,stœchiométrie (masses molaires)
+290321,390410,critique,WA,Polymérisation du chlorure de vinyle,1.01,stœchiométrie (masses molaires)
+291736,390760,critique,WA,Polycondensation de l'acide téréphtalique,0.87,"stœchiométrie (masses molaires) : 166/192 = 0,86"
+290531,390760,critique,WA,Diol de la polycondensation,0.34,"stœchiométrie (masses molaires) : 62/192 = 0,32 plus excès"
+291211,390910,critique,WA,Condensation urée-formaldéhyde,0.75,"résine liquide à 65 % d'extrait sec, rapport molaire F/U 1,5 : 0,28 t de formaldéhyde pur, soit 0,75 t de formol à 37 %"
+310210,390910,critique,WA,Urée de la condensation,0.37,"résine liquide à 65 % d'extrait sec, rapport molaire F/U 1,5 : 0,37 t d'urée"
+390120,391721,critique,PE,Extrusion de tubes ; le PEHD est la résine de base,1.03,rendement de transformation (pertes de 3 %)
+280300,391721,secondaire,PE,Noir de carbone pour la tenue aux ultraviolets,,
+390210,391722,critique,PE,Extrusion de tubes,1.03,rendement de transformation (pertes de 3 %)
+390410,391723,critique,PE,Extrusion de tubes,1.03,rendement de transformation (pertes de 3 %)
+381230,391723,secondaire,PE,Stabilisants thermiques du PVC,,
+390110,392010,critique,PE,Extrusion-soufflage de films ; le PEBD est la résine de base,1.03,rendement de transformation (pertes de 3 %)
+390120,392010,secondaire,PE,Résine complémentaire des films,,
+381230,392010,secondaire,PE,Antioxydants et stabilisants,,
+390210,392020,critique,PE,Extrusion et étirage de films,1.03,rendement de transformation (pertes de 3 %)
+390410,392043,critique,PE,Calandrage ou extrusion,0.72,formulation PVC souple : 28 % de plastifiant
+291732,392043,critique,PE,Le PVC souple exige un plastifiant (au moins 6 % dans la définition du code),0.3,formulation PVC souple
+390760,392062,critique,PE,Extrusion et bi-étirage,1.03,rendement de transformation (pertes de 3 %)
+390311,392111,critique,PE,Moulage du polystyrène expansible,1.03,rendement de transformation (pertes de 3 %)
+390410,391740,critique,PE,Injection de raccords,1.03,rendement de transformation (pertes de 3 %)
+390210,391740,secondaire,PE,Raccords en polypropylène,,
+390410,391810,critique,PE,Enduction ou calandrage,0.72,formulation PVC souple
+291732,391810,critique,PE,Plastifiant des revêtements souples,0.3,formulation PVC souple
+390210,392310,critique,PE,Injection,1.03,rendement de transformation (pertes de 3 %)
+390120,392310,secondaire,PE,Injection de caisses en PEHD,,
+390110,392321,critique,PE,Extrusion-soufflage de gaine puis soudure,1.03,rendement de transformation (pertes de 3 %)
+390120,392321,secondaire,PE,Sacs en PEHD,,
+390760,392330,critique,PE,Injection-soufflage de préformes,1.03,rendement de transformation (pertes de 3 %)
+390120,392330,secondaire,PE,Extrusion-soufflage de flacons en PEHD,,
+390120,392350,critique,PE,Injection ou compression de bouchons,1.03,rendement de transformation (pertes de 3 %)
+390210,392350,secondaire,PE,Bouchons en polypropylène,,
+390210,392410,critique,PE,Injection,1.03,rendement de transformation (pertes de 3 %)
+390120,392510,critique,PE,Rotomoulage ou extrusion-soufflage,1.03,rendement de transformation (pertes de 3 %)
+390410,392520,critique,PE,Extrusion de profilés,1.03,rendement de transformation (pertes de 3 %)
+320611,392520,secondaire,PE,Pigment blanc des profilés,,
+381230,392520,secondaire,PE,Stabilisants thermiques,,
+390210,392690,critique,PE,Injection ; code hétérogène donc lien indicatif,1.03,rendement de transformation (pertes de 3 %)
+390120,392690,secondaire,PE,Injection ; code hétérogène donc lien indicatif,,
+290121,290321,critique,WA,Chloration de l'éthylène en dichlorure d'éthylène puis craquage (intermédiaire non isolé ici),0.46,"stœchiométrie (masses molaires) : 28/62,5 = 0,45 plus pertes"
+280110,290321,critique,WA,Chlore de la chloration de l'éthylène,0.58,"stœchiométrie (masses molaires) : 35,5/62,5 = 0,57 plus pertes"
+290121,390190,critique,WA,Polymérisation de l'éthylène avec comonomères,1.01,stœchiométrie (masses molaires)
+290122,390230,critique,WA,Copolymérisation du propène,1.01,stœchiométrie (masses molaires)
+290121,390230,secondaire,WA,Comonomère éthylène (copolymères statistiques et à impact),,
+381519,390110,secondaire,WA,Catalyseur consommé en très faible quantité ; importé et substituable entre fournisseurs,,
+381519,390120,secondaire,WA,Catalyseur Ziegler-Natta ou chrome ; très faible quantité,,
+381519,390210,secondaire,WA,Catalyseur Ziegler-Natta ; très faible quantité,,
+390410,390421,critique,PE,Compoundage de la résine PVC avec stabilisants,0.97,compound rigide : 3 % d'additifs
+381230,390421,secondaire,PE,Stabilisants thermiques,,
+390410,390422,critique,PE,Compoundage de la résine PVC,0.72,compound souple : 28 % de plastifiant
+291732,390422,critique,PE,Plastifiant (au moins 6 % selon la définition du code),0.3,compound souple
+390110,391732,critique,PE,Extrusion de tubes souples en PE basse densité,1.03,rendement de transformation (pertes de 3 %)
+390410,391732,secondaire,PE,Tubes souples en PVC plastifié,,
+390210,391990,critique,PE,"Film de polypropylène bi-orienté, support des rubans adhésifs",1.03,rendement de transformation (pertes de 3 %)
+390319,392030,critique,PE,Extrusion de films de polystyrène,1.03,rendement de transformation (pertes de 3 %)
+390210,392329,critique,PE,Bandelettes de polypropylène tissées (raffia),1.03,rendement de transformation (pertes de 3 %)
+390210,392340,critique,PE,Injection,1.03,rendement de transformation (pertes de 3 %)
+390210,392390,critique,PE,Injection ou thermoformage ; code hétérogène donc lien indicatif,1.03,rendement de transformation (pertes de 3 %)
+390120,392390,secondaire,PE,Injection en PEHD,,
+390210,392490,critique,PE,Injection,1.03,rendement de transformation (pertes de 3 %)
+390410,392590,critique,PE,Extrusion de profilés et accessoires,1.03,rendement de transformation (pertes de 3 %)
+390210,392610,critique,PE,Injection,1.03,rendement de transformation (pertes de 3 %)
+390319,392610,secondaire,PE,Injection de polystyrène,,

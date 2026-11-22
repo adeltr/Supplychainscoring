@@ -1,46 +1,66 @@
-# Recette de la version 1
+# Recette de la version 1.1
 
 Contrôles faits le 22 novembre 2026 sur la branche `claude/ecstatic-ramanujan-ahaltw`.
 
-## Résultats
+## Ce qui a changé depuis la version 1
+
+| Point manquant en V1 | Traitement en V1.1 |
+|---|---|
+| DRC, investissement et emplois sans donnée | Estimés pour 58 produits sur 60 : structure des branches de l'UE (Eurostat, NACE à 4 chiffres), salaire moyen algérien (ONS 2022), prix mondiaux (BACI). Valeurs de démonstration supprimées. |
+| Classement biaisé vers l'amont | Corrigé en partie : la transformation entre dès les vagues 3 et 4 du scénario équilibré (vagues 7 à 13 en V1). |
+| Graphe saisi à la main | Les deux réseaux publiés ont été vérifiés : ni l'un ni l'autre n'est diffusé (données d'entreprises sous licence ou confidentielles). Le graphe reste manuel, mais chaque lien critique a désormais un coefficient technique sourcé (stœchiométrie ou rendement). |
+| Statuts douteux en tête de liste | PEHD : partiel (34 198 t en 2024, rapport annuel de Sonatrach). PET : partiel, recyclé seulement. Éthylène : manquant, importé pour le CP2K. Sel : partiel (ENASEL). |
+| Prototype de référence | Toujours absent : à fournir. |
+| Granularité | 60 produits au lieu de 46. Complexité et proximité au niveau HS6 (au lieu de HS4). Séries annuelles 2012-2024. Prix unitaires mondiaux. Valeur ajoutée aux prix mondiaux par produit. Taux de protection effective par produit. Branche NACE de référence par produit. |
+
+## Résultats des contrôles
 
 | Contrôle | Résultat | Preuve |
 |---|---|---|
-| Tests du pipeline | 20 passent | `python3 -m pytest pipeline/tests` |
-| Tests du moteur | 39 passent, dont les 7 cas de la chaîne A → B → C | `npm test` |
-| Test de bout en bout | passe : nœuds, arêtes, vagues et blocages affichés = moteur ; passage en personnalisé et retour ; bandeau démo ; comparaison A = A ; robustesse reproductible ; aucune erreur de console ; pas de débordement à 400 px | `node web/tests/e2e.mjs` ; captures dans `docs/captures/` |
-| Reproductibilité | deux exécutions du pipeline donnent des sorties identiques | `diff -r` sur `data/out/` |
-| P1 : pas de restriction sans chiffrage | la protection n'est recommandable que si le surcoût aval est calculé (test « protection : refusée sans impact aval chiffré ») ; la vue « Que faire des importations » ne propose que « faciliter » ou « laisser entrer » | `engine/tests/sequence.test.js` |
-| P2 : chaque maillon avec ses intrants | trois critères calculés dépendent de l'état de la chaîne ; le score est recalculé à chaque vague | test « score au lancement différent du score aujourd'hui » |
-| P3 : pas de désignation | aucune formulation désignant une entreprise dans `web/` ; titre imposé « liste indicative, non une désignation » | recherche textuelle ; test e2e |
-| P4 : pas de donnée inventée | aucune valeur `demo` dans `data/out/` ; chaque valeur porte sa qualité (validé par schéma) ; une valeur manquante s'affiche « non disponible », jamais 0 | `test_sorties_valides_et_tracees` |
-| Extensibilité | un critère ajouté par fichier seul apparaît dans le pipeline et dans le moteur | `test_ajout_d_un_critere_sans_toucher_au_code`, test « extensibilité » du moteur ; l'interface génère ses réglages depuis `criteria.json` |
-| Cas limites | N supérieur au nombre de nœuds : 5 vagues ; tous les critères désactivés : aucun score, ordre par importations, aucune erreur ; seuil 100 % : deux maillons bloqués par le plastifiant importé | script de contrôle |
-| Performance | séquençage complet : 3,5 ms ; 1 000 tirages Monte Carlo : 2,4 s, exécutés par tranches sans geler l'interface | mesure |
+| Tests du pipeline | 30 passent (dont 10 sur les nouveaux indicateurs, calculés à la main) | `python3 -m pytest pipeline/tests` |
+| Tests du moteur | 40 passent, dont les 7 cas de la chaîne A → B → C et le DRC indicatif | `npm test` |
+| Test de bout en bout | passe : affichage = moteur ; exclusion DRC ≥ 1 ; fiche avec économie du maillon et séries ; comparaison A = A ; robustesse reproductible ; aucune erreur de console ; pas de débordement à 400 px | `node web/tests/e2e.mjs` |
+| Contrôle croisé de la complexité HS6 | corrélation avec le Growth Lab (HS4) : 0,87 (complexité), 0,88 (proximité), 0,84 (gain d'opportunité) | `pipeline/build/complexity.py` |
+| P1 : pas de restriction sans chiffrage | protection recommandable seulement si le surcoût aval est chiffré ; la fiche donne aussi la protection effective actuelle | test « protection : refusée sans impact aval chiffré » |
+| P2 : chaque maillon avec ses intrants | score recalculé à chaque vague ; valeur ajoutée calculée avec les intrants | tests du moteur et de `enrich` |
+| P3 : pas de désignation | aucune formulation désignant une entreprise | recherche textuelle ; test e2e |
+| P4 : pas de donnée inventée | 660 valeurs : 55 % réelles, 45 % estimées, 4 manquantes, aucune de démonstration ; chaque estimation cite sa source et ses hypothèses | `meta.json`, schémas |
+| Extensibilité | un critère ajouté par fichier seul est pris par le pipeline, le moteur et l'interface | tests dédiés |
+| Performance | séquençage : 4 ms ; 1 000 tirages Monte Carlo : 3,8 s, par tranches | mesure |
 
-## Anomalies
+## Anomalies et limites restantes
 
-| Gravité | Anomalie | Suite |
+| Gravité | Point | Suite |
 |---|---|---|
-| gênante | Trois critères (DRC, investissement, emplois) n'ont aucune donnée réelle. Leur absence favorise les grands complexes amont, qu'ils pénaliseraient. | Chercher des comptes d'exploitation de référence par procédé, ou attendre l'AAPI (V2). |
-| gênante | Les 58 liens intrant → produit sont saisis à la main et les ouvrages cités n'ont pas été relus en ligne. | Relecture par un ingénieur procédés. |
-| gênante | 14 statuts sont « à vérifier », dont l'éthylène, le PEHD et le PET, qui sont en tête de la feuille de route. | Vérifier l'état des unités de Skikda (CP2K) et l'origine des 15 M USD d'exportations de PET. |
-| mineure | Quand tous les critères sont désactivés, l'outil produit encore une feuille de route ordonnée par les importations. | Afficher un message invitant à activer un critère. |
-| mineure | Les noms des pays fournisseurs sont en anglais (fichier BACI). | Table de traduction. |
-| mineure | Le prototype de référence n'a jamais été fourni : l'interface suit le cahier des charges, pas le prototype. | Ajuster dès réception du prototype. |
+| gênante | Emplois, investissement et DRC sont des estimations de branche, à technologie européenne : tous les produits d'une même branche partagent la même intensité en travail et en capital. | Effectifs CNAS et projets AAPI (V2) ; comptes d'exploitation par procédé. |
+| gênante | Les 80 liens et leurs coefficients n'ont pas été relus par un ingénieur procédés. | Relecture. |
+| gênante | 21 statuts de produits de transformation restent « à vérifier » (production locale plausible, sans source en ligne). | Annuaires CNRC, salons professionnels, ou douane (V2). |
+| mineure | Le sel arrive en vague 1 et à 99 % de robustesse : matière première nationale, peu capitalistique, faible enjeu (1,2 M USD d'importations). | Le lire comme une condition de la filière chlore, pas comme une priorité. |
+| mineure | Le méthanol est sensible aux poids (41 % de présence dans le top 10) : sa marge aux prix mondiaux est faible (10 %), le gaz valant cher à l'export. | Normal : c'est un arbitrage gaz exporté contre gaz transformé. |
+| mineure | Noms des pays fournisseurs en anglais (fichier BACI). | Table de traduction. |
+| mineure | Note méthodologique d'environ 6 pages au lieu de 5. | Raccourcir si nécessaire. |
+| à fournir | Prototype de référence. | L'interface sera ajustée dès réception. |
 
 ## Lecture critique des résultats
 
-Dans le scénario équilibré, les premières vagues sont l'amont pétrochimique (propène, éthylène, méthanol), puis les polyéthylènes et le polypropylène, qui représentent à eux seuls 700 M USD d'importations par an. Ce résultat est cohérent avec la facture d'importation et avec les projets existants (unité de polypropylène d'Arzew, vapocraqueur de Skikda à l'étude). Il est robuste aux poids : ces cinq produits restent dans le top 10 dans 100 % des tirages.
+Scénario équilibré :
 
-Trois points appellent une lecture prudente :
+| Vague | Produits |
+|---|---|
+| 1 | propène, éthylène, sel, méthanol |
+| 2 | polypropylène, deux polyéthylènes, styrène (700 M USD d'importations visées) |
+| 3 | éthylène glycol, rubans adhésifs, deux polystyrènes |
+| 4 | premiers produits de transformation |
 
-1. Le propène arrive premier avec des importations nulles : il ne vaut que par ce qu'il débloque (polypropylène). C'est le comportement voulu de l'effet d'entraînement, mais il faut le lire comme « condition du polypropylène » et non comme un projet autonome.
-2. Le sel monte en vague 1 parce qu'il est une matière première avec ressource nationale et presque sans coût calculé. Son enjeu réel est faible (1,2 M USD).
-3. La transformation (films, tubes, emballages), déjà présente et peu capitalistique, arrive en fin de feuille de route. C'est en partie un artefact du manque de données de coût : avec le DRC et l'investissement renseignés, elle remonterait probablement. Le préréglage « fruits faciles » avec valeurs de démonstration montre cet effet, à titre d'illustration seulement.
+Le cœur de la feuille de route (éthylène, propène, polyéthylènes, polypropylène) est robuste : 100 % des tirages. Il correspond aux projets existants : unité de polypropylène d'Arzew, vapocraqueur de Skikda en études.
+
+Deux résultats nouveaux méritent l'attention :
+
+1. **La structure tarifaire actuelle décourage la production de résines.** Le polypropylène est taxé à 5 % et son intrant à 15 %, d'où une protection effective de −22 % ; elle est de −39 % pour le PET et de −20 % pour le PVC. Lancer ces maillons sans revoir les droits sur leurs intrants reviendrait à les taxer.
+2. **Le chlorure de vinyle a un DRC indicatif proche de 1 (0,96).** Sa valeur ajoutée aux prix mondiaux n'est que de 8 %. C'est le maillon le plus fragile de la chaîne du PVC ; sous l'exclusion DRC ≥ 1 avec un salaire ou un coût du capital un peu plus élevé, il bascule.
 
 ## Non vérifié
 
 - Le rendu dans un lecteur d'écran.
-- L'exactitude des liens intrant → produit par un spécialiste.
-- Les licences exactes du Growth Lab (indiquées « à vérifier » dans les fiches).
+- Les liens et coefficients techniques par un spécialiste.
+- Les licences exactes du Growth Lab.

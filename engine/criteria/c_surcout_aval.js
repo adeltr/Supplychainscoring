@@ -13,6 +13,7 @@ export default {
       detail: {
         surcout_usd: (taux / 100) * imports, taux_pct: taux,
         tarif_actuel_pct: node.tarif?.raw ?? null,
+        protection_effective_actuelle_pct: node.protection_effective_pct ?? null,
         utilisateurs: users,
         porte_par: users.length ? 'industries en aval, puis consommateurs' : 'consommateurs et acheteurs finals',
         repartition_par_utilisateur: null, // non calculable sans données de douane par entreprise (V2)

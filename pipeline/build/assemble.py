@@ -6,11 +6,14 @@ raw = None et quality = "missing".
 from __future__ import annotations
 
 import datetime as dt
+import math
 from pathlib import Path
 
 import networkx as nx
 import pandas as pd
 import yaml
+
+from pipeline.build import enrich
 
 ROOT = Path(__file__).resolve().parents[2]
 MANUAL = ROOT / "data" / "manual"
@@ -50,6 +53,17 @@ def status_rule(rca: float, exports: float, imports: float, manual: str | None,
     if stage >= 5 and base == "manquant":
         return base, True, "aucune source trouvée ; production locale plausible (transformation)"
     return base, False, "importations seules" if base == "manquant" else "ni importé ni produit"
+
+
+def drc_inputs(cs: dict, va: float | None, va_meth: str, eu_src: str | None) -> dict:
+    """Composantes du DRC indicatif. Le taux de change est appliqué par le moteur."""
+    t, k = cs.get("travail_dzd_par_usd"), cs.get("capital_usd_par_usd")
+    if t is None or k is None or va is None:
+        return {"travail_dzd_par_usd": None, "capital_usd_par_usd": None, "va_part": None,
+                "quality": "missing", "source": None, "methode_va": va_meth}
+    return {"travail_dzd_par_usd": round(t, 5), "capital_usd_par_usd": round(k, 5),
+            "va_part": None if math.isinf(va) else round(va, 4), "quality": "estimated",
+            "source": f"{eu_src} ; salaire ONS 2022 ; VA : {va_meth}", "methode_va": va_meth}
 
 
 def check_graph(nodes: pd.DataFrame, edges: pd.DataFrame) -> list[str]:
@@ -141,7 +155,7 @@ def build_firms(firms: pd.DataFrame, nodes: pd.DataFrame, edges: pd.DataFrame,
 
 
 def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
-              tarifs: dict, taux_officiel: dict | None, rca_fn) -> dict:
+              tarifs: dict, taux_officiel: dict | None, rca_fn, extra: dict | None = None) -> dict:
     """Construit toutes les sorties à partir de tables déjà chargées."""
     nodes = pd.read_csv(MANUAL / "nodes.csv", dtype={"hs6": str})
     edges = pd.read_csv(MANUAL / "edges.csv", dtype=str)
@@ -150,7 +164,8 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     src = pd.read_csv(MANUAL / "sources.csv", dtype=str)
     edge_src = pd.read_csv(MANUAL / "edge_sources.csv", dtype=str).set_index("code")
     firms = pd.read_csv(MANUAL / "firms.csv", dtype=str)
-    demo = pd.read_csv(MANUAL / "demo_values.csv", dtype={"hs6": str}, comment="#").set_index("hs6")
+    hs_nace = pd.read_csv(MANUAL / "hs_nace.csv", dtype=str).set_index("hs6")
+    extra = extra or {}
     sources = {r.id: {"id": r.id, "titre": r.titre, "url": r.url, "date": r.date, "nature": r.nature}
                for r in src.itertuples()}
     sources["BACI"] = {"id": "BACI", "titre": "BACI (CEPII), HS 2012, V202601",
@@ -175,6 +190,16 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     afr = {c for c, i in iso.items() if i in AFRIQUE}
     gl = gl.set_index("hs4")
     BACI, GL = "BACI (CEPII) HS 2012", "Growth Lab, Atlas (HS 12), niveau HS4"
+    CX = "Calculé sur BACI au niveau HS6 (méthode Hidalgo-Hausmann)"
+    EU = "Eurostat SBS (sbs_ovw_act), UE à 27, branche NACE"
+    cx = extra["complexity"].set_index("k") if "complexity" in extra else None
+    series = extra.get("series")
+    py = cfg.get("annees_prix", years)
+    uv = enrich.unit_values(series, list(range(py[0], py[1] + 1))) if series is not None else {}
+    sbs, eurusd, drcp = extra.get("sbs", {}), extra.get("eurusd"), cfg.get("drc")
+    rate = (taux_officiel or {}).get("valeur")
+    y0, y1 = cfg.get("annees_series", [years[0], years[-1]])
+    tariff_of = {k: (t or {}).get("taux_pct") for k, t in tarifs.items()}
 
     out_nodes = []
     for n in nodes.itertuples():
@@ -194,8 +219,20 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
         eme = imports / float(big.median()) if len(big) and imports > 0 else None
         afr_imp = float(sum(get(imp_c, c, k) for c in afr if c != me))
         g = gl.loc[k[:4]] if k[:4] in gl.index else None
+        h = cx.loc[k] if cx is not None and k in cx.index else None
         t = tarifs.get(k)
-        d = demo.loc[k] if k in demo.index else None
+        nc = hs_nace.loc[k] if k in hs_nace.index else None
+        cs = enrich.cost_structure(sbs, nc["nace"], nc["nace_parent"], eurusd, drcp) if (nc is not None and sbs and eurusd and drcp) else {}
+        va, va_meth, va_in = enrich.va_share(k, edges, uv, cs.get("va_part_branche"))
+        tpe = enrich.effective_protection(None if t is None else t["taux_pct"], va_in, tariff_of)
+        drc_off = enrich.drc(cs.get("travail_dzd_par_usd"), cs.get("capital_usd_par_usd"), va, rate)
+        if series is not None:
+            sk = series[series["k"] == k].set_index("t")
+            imp_s = {int(y): round(float(v)) for y, v in sk["imports"].items()}
+            exp_s = {int(y): round(float(v)) for y, v in sk["exports"].items()}
+        else:
+            imp_s = exp_s = {}
+        eu_src = None if nc is None else f"{EU} {nc['nace']} ({nc['libelle_nace']})"
         out_nodes.append({
             "hs6": k, "label": n.label, "stage": int(n.stage), "stage_label": n.stage_label,
             "frontier": str(n.frontier).lower() == "true",
@@ -211,6 +248,13 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
                 "note": None if man is None else man["note"],
             },
             "imports_usd": val(round(imports), BACI, period, "real"),
+            "series": {"imports": imp_s, "exports": exp_s, "croissance_imports": enrich.growth(imp_s, y0, y1),
+                       "periode": f"{y0}-{y1}"},
+            "prix_unitaire_usd_t": None if k not in uv else round(uv[k]),
+            "nace": None if nc is None else {"code": nc["nace"], "libelle": nc["libelle_nace"], "parent": nc["nace_parent"]},
+            "valeur_ajoutee": {"part": None if va is None or math.isinf(va) else round(va, 3), "methode": va_meth,
+                               "intrants": va_in},
+            "protection_effective_pct": None if tpe is None else round(tpe, 1),
             "fournisseurs": [{"pays": name.get(c, str(c)), "part": round(v / tot, 3)} for c, v in by.head(5).items()] if tot else [],
             "tarif": val(None if t is None else t["taux_pct"], "WITS-TRAINS, droit moyen simple appliqué",
                          None if t is None else t["annee"], "real"),
@@ -219,24 +263,30 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
                 "part_afrique": val(None if not tot else round(float(by[by.index.isin(afr)].sum()) / tot, 3), BACI, period, "real"),
             },
             "criteria": {
-                "f_proximite": val(None if g is None else 1 - g["distance"], GL, cfg["annee_growthlab"], "real", niveau="HS4"),
-                "v_pci": val(None if g is None else g["pci"], GL, cfg["annee_growthlab"], "real", niveau="HS4"),
-                "v_opportunity_gain": val(None if g is None else g["cog"], GL, cfg["annee_growthlab"], "real", niveau="HS4"),
+                "f_proximite": val(None if h is None else h["density"], CX + " : densité", period, "real",
+                                   growthlab_hs4=None if g is None else round(1 - g["distance"], 3)),
+                "v_pci": val(None if h is None else h["pci"], CX + " : PCI", period, "real",
+                             growthlab_hs4=None if g is None else round(g["pci"], 3)),
+                "v_opportunity_gain": val(None if h is None else h["cog"], CX + " : gain d'opportunité", period, "real",
+                                          growthlab_hs4=None if g is None else round(g["cog"], 3)),
                 "f_marche_eme": val(eme, BACI + " ; échelle = médiane des exportateurs avec RCA ≥ 1", period, "estimated"),
                 "f_ressources": val(n.ressource, "Jugement documenté : " + str(n.ressource_note), 2026, "estimated"),
                 "v_export_zlecaf": val(round(afr_imp), BACI + " ; importations des pays africains hors Algérie", period, "real"),
-                "c_investissement": val(None, None, None, "missing"),
-                "v_emplois": val(None, None, None, "missing"),
+                "c_investissement": val(cs.get("capital_par_entreprise_musd"), None if eu_src is None else eu_src + " : investissement corporel annuel par entreprise, divisé par le taux de dépréciation (M USD)",
+                                        2022, "estimated", branche=cs.get("branches", {}).get("capital_entreprise"),
+                                        intensite_capital=None if cs.get("intensite_capital") is None else round(cs["intensite_capital"], 3)),
+                "v_emplois": val(cs.get("emplois_par_musd"), None if eu_src is None else eu_src + " : personnes occupées par million de dollars de production",
+                                 2022, "estimated", branche=cs.get("branches", {}).get("emplois")),
             },
-            "drc_inputs": {"dzd_par_usd_va": None, "quality": "missing", "source": None},
-            "demo": None if d is None else {
-                "drc_dzd_par_usd_va": float(d["drc_dzd_par_usd_va"]),
-                "c_investissement": float(d["c_investissement"]), "v_emplois": float(d["v_emplois"])},
+            "drc_inputs": drc_inputs(cs, va, va_meth, eu_src),
+            "demo": None,
         })
 
     out_edges = [{"from": e["from"], "to": e["to"], "kind": e["kind"],
                   "source": edge_src.loc[e["source"], "reference"], "source_verifiee_en_ligne": False,
-                  "note": e["note"]} for _, e in edges.iterrows()]
+                  "note": e["note"],
+                  "coef_t_par_t": None if pd.isna(e.get("coef_t_par_t")) else float(e["coef_t_par_t"]),
+                  "coef_source": None if pd.isna(e.get("coef_source")) else e["coef_source"]} for _, e in edges.iterrows()]
     out_caps = [{"id": c.id, "type": c.type, "label": c.label, "state": c.state,
                  "required_by": c.required_by.split(";"),
                  "sources": [sources[s] for s in str(c.sources).split(";") if s in sources],
@@ -257,6 +307,7 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
         "taux_change": {"officiel": taux_officiel or {"valeur": None, "annee": None, "source": None},
                         "parallele": cfg["taux_change"]["parallele"]},
         "parametres": cfg["parametres"], "seuils": cfg["seuils"], "demo": cfg["demo"],
+        "drc": drcp, "eur_usd": eurusd,
         "donnee_manquante": cfg["donnee_manquante"],
         "presets": presets,
         "decompte_qualite": counts,
@@ -264,9 +315,9 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
         "importations_filiere_usd": round(sum(n["imports_usd"]["raw"] for n in out_nodes)),
         "importations_pays_usd": round(float(imp_c.xs(me, level="country").sum())),
         "avertissements": [
-            "Réseau produit-produit publié non trouvé : le graphe est entièrement saisi à la main.",
-            "Distance, PCI et gain d'opportunité sont publiés au niveau HS4.",
-            "DRC, investissement et emplois : aucune source publique ; valeurs de démonstration désactivées par défaut.",
+            "Graphe intrant → produit saisi à la main : les réseaux publiés (O'Clery et al. 2025, Fessina et al. 2025) reposent sur des données d'entreprises confidentielles et ne sont pas diffusés ; celui d'O'Clery est en outre au niveau HS4.",
+            "Proximité, complexité et gain d'opportunité recalculés au niveau HS6 sur BACI ; la valeur HS4 du Growth Lab est conservée pour comparaison.",
+            "Emplois, intensité en capital et DRC estimés sur la structure des branches de l'UE (Eurostat) et le salaire moyen algérien (ONS 2022) : ordres de grandeur, pas des mesures algériennes.",
             "Taux de change parallèle : à saisir par l'utilisateur.",
         ],
     }

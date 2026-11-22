@@ -119,13 +119,13 @@
   "id": "c_drc",
   "famille": "cout",
   "libelle": "Coût en ressources domestiques (DRC)",
-  "definition": "Combien de ressources nationales (travail, capital, énergie aux prix intérieurs) il faut dépenser pour économiser un dollar d'importation. En dessous de 1, produire localement coûte moins cher au pays qu'importer.",
-  "formule": "DRC = (coût des facteurs domestiques en DZD / taux de change) / valeur ajoutée aux prix mondiaux en USD",
+  "definition": "Combien de ressources nationales (travail, capital) il faut dépenser pour économiser un dollar d'importation. En dessous de 1, produire localement coûte moins cher au pays qu'importer. Le résultat dépend du taux de change choisi.",
+  "formule": "DRC = (travail en DZD / taux de change + charge du capital en USD) / valeur ajoutée aux prix mondiaux, par dollar de production. Travail = emplois par dollar (Eurostat) × coût salarial annuel (salaire net ONS 2022 × 12 × 1,5). Capital = (investissement / production) / 7 % × (8 % + 7 %). Valeur ajoutée = 1 − Σ coefficient × prix mondial de l'intrant / prix mondial du produit (BACI 2015-2024) ; à défaut, part de la branche dans l'UE.",
   "source": {
-   "nom": "Aucune source publique au niveau HS6 pour l'Algérie",
-   "url": null,
+   "nom": "Eurostat SBS (structure de coût), ONS (salaire moyen 2022), BACI (prix unitaires mondiaux), coefficients techniques de data/manual/edges.csv",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
    "licence": null,
-   "millesime": null
+   "millesime": "2015-2024"
   },
   "type": "calcule",
   "depend_de": [
@@ -140,31 +140,29 @@
   "sens": "plus_bas_plus_favorable",
   "poids_defaut": 4,
   "actif_par_defaut": true,
-  "limites": "Donnée manquante en V1 pour tous les nœuds. Le calcul est en place et réagit au taux de change choisi, mais il ne tourne que sur des valeurs de démonstration, désactivées par défaut. Un vrai DRC demande des comptes d'exploitation par procédé et des prix de référence."
+  "limites": "DRC indicatif, pas un DRC mesuré : il suppose la technologie européenne (emplois et capital par dollar produit) et des prix de référence mondiaux moyens 2015-2024. Il ignore les coûts propres à l'Algérie (logistique, financement, délais) et valorise l'énergie à son prix mondial, conformément à la méthode, et non au prix intérieur subventionné. Les paramètres (salaire, charges, productivité, coût du capital) se règlent dans config/projet.yaml. Un vrai DRC demande des comptes d'exploitation par procédé."
  },
  {
   "id": "c_investissement",
   "famille": "cout",
   "libelle": "Investissement initial",
-  "definition": "Ordre de grandeur du capital à engager pour une unité de taille efficace.",
-  "formule": "classe de 1 (atelier de transformation) à 5 (complexe pétrochimique intégré)",
+  "definition": "Ordre de grandeur du capital à engager pour une unité de production typique de la branche. Un complexe pétrochimique demande des centaines de millions de dollars ; un atelier de transformation quelques millions.",
+  "formule": "capital de l'entreprise type = (investissement corporel annuel de la branche / nombre d'entreprises) / taux de dépréciation (7 %), en millions de dollars",
   "source": {
-   "nom": "Aucune source publique homogène par HS6",
-   "url": null,
-   "licence": null,
-   "millesime": null
+   "nom": "Eurostat, statistiques structurelles d'entreprises (sbs_ovw_act), UE à 27, branche NACE à 4 chiffres",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
+   "licence": "Eurostat, réutilisation libre avec mention de la source",
+   "millesime": 2022
   },
   "type": "donnee",
   "champ": "c_investissement",
   "normalisation": {
-   "methode": "bornes",
-   "min": 1,
-   "max": 5
+   "methode": "logminmax"
   },
   "sens": "plus_bas_plus_favorable",
   "poids_defaut": 3,
   "actif_par_defaut": true,
-  "limites": "Donnée manquante en V1. Des classes de démonstration existent (data/manual/demo_values.csv), désactivées par défaut. À remplacer par les montants des projets déclarés à l'AAPI (V2) ou par des références d'ingénierie."
+  "limites": "Valeur estimée au niveau de la branche, pas du produit : tous les HS6 d'une même branche reçoivent la même valeur. L'entreprise moyenne européenne n'est pas l'usine de taille efficace ; le capital est déduit du flux d'investissement sous l'hypothèse d'un état stationnaire. À remplacer par les montants des projets déclarés à l'AAPI (V2)."
  },
  {
   "id": "c_surcout_aval",
@@ -196,13 +194,13 @@
   "id": "v_emplois",
   "famille": "valeur",
   "libelle": "Emplois",
-  "definition": "Nombre d'emplois directs créés par million de dollars de production.",
-  "formule": "emplois par million USD de production, par branche",
+  "definition": "Nombre d'emplois directs par million de dollars de production dans la branche du produit. La transformation des plastiques emploie trois à cinq fois plus de personnes par dollar produit que la pétrochimie.",
+  "formule": "personnes occupées / valeur de la production de la branche (UE à 27), convertie en dollars au taux moyen BCE 2022-2024",
   "source": {
-   "nom": "Aucune source chargée en V1 (ONUDI INDSTAT envisagée ; CNAS en V2)",
-   "url": null,
-   "licence": null,
-   "millesime": null
+   "nom": "Eurostat, statistiques structurelles d'entreprises (sbs_ovw_act), UE à 27, branche NACE à 4 chiffres",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
+   "licence": "Eurostat, réutilisation libre avec mention de la source",
+   "millesime": 2022
   },
   "type": "donnee",
   "champ": "v_emplois",
@@ -212,7 +210,7 @@
   "sens": "plus_haut_plus_favorable",
   "poids_defaut": 2,
   "actif_par_defaut": true,
-  "limites": "Donnée manquante en V1. Des valeurs de démonstration existent, désactivées par défaut."
+  "limites": "Valeur estimée au niveau de la branche. La productivité européenne est plus élevée : en Algérie, le nombre d'emplois par dollar sera plus grand, mais l'ordre entre branches devrait se conserver. Deux cellules confidentielles (fabrication d'autres articles en plastique, engrais) sont complétées par différence avec la branche parente ou par la branche parente. À remplacer par les effectifs CNAS (V2)."
  },
  {
   "id": "v_entrainement",

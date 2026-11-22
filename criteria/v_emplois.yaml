@@ -2,9 +2,11 @@ id: v_emplois
 famille: valeur
 libelle: Emplois
 definition: >
-  Nombre d'emplois directs créés par million de dollars de production.
-formule: "emplois par million USD de production, par branche"
-source: {nom: "Aucune source chargée en V1 (ONUDI INDSTAT envisagée ; CNAS en V2)", url: null, licence: null, millesime: null}
+  Nombre d'emplois directs par million de dollars de production dans la branche
+  du produit. La transformation des plastiques emploie trois à cinq fois plus
+  de personnes par dollar produit que la pétrochimie.
+formule: "personnes occupées / valeur de la production de la branche (UE à 27), convertie en dollars au taux moyen BCE 2022-2024"
+source: {nom: "Eurostat, statistiques structurelles d'entreprises (sbs_ovw_act), UE à 27, branche NACE à 4 chiffres", url: "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table", licence: "Eurostat, réutilisation libre avec mention de la source", millesime: 2022}
 type: donnee
 champ: v_emplois
 normalisation: {methode: minmax}
@@ -12,5 +14,9 @@ sens: plus_haut_plus_favorable
 poids_defaut: 2
 actif_par_defaut: true
 limites: >
-  Donnée manquante en V1. Des valeurs de démonstration existent, désactivées
-  par défaut.
+  Valeur estimée au niveau de la branche. La productivité européenne est plus
+  élevée : en Algérie, le nombre d'emplois par dollar sera plus grand, mais
+  l'ordre entre branches devrait se conserver. Deux cellules confidentielles
+  (fabrication d'autres articles en plastique, engrais) sont complétées par
+  différence avec la branche parente ou par la branche parente. À remplacer par
+  les effectifs CNAS (V2).
