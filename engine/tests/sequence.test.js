@@ -66,12 +66,20 @@ test('DRC inconnu : ni exclu ni validé, signalé', async () => {
   assert.equal(s.planned.get('B').drc_inconnu, true);
 });
 
+test('intrant hors filière : importé par défaut, bloquant si demandé', async () => {
+  const nodes = [node('A', 'couvert'), node('H', 'manquant', { frontier: true }),
+                 node('P', 'manquant', { stage: 2, criteria: { x_attrait: 50 } })];
+  const m = await createModel({ nodes, edges: [edge('A', 'P'), edge('H', 'P')], capacities: [], criteria: CRITERES_CHAINE, firms: [], meta: meta() });
+  assert.deepEqual(waves(sequence(m, scenario(m, { seuil_intrants: 100, intrants_hors_filiere: 'importes' }))), [['P']]);
+  assert.deepEqual(waves(sequence(m, scenario(m, { seuil_intrants: 100, intrants_hors_filiere: 'bloquent' }))), []);
+});
+
 test('deux intrants critiques dont un seul disponible : seuil 50 passe, seuil 100 bloque', async () => {
   const nodes = [node('A', 'couvert'), node('H', 'manquant', { frontier: true }),
                  node('P', 'manquant', { stage: 2, criteria: { x_attrait: 50 } })];
   const m = await createModel({ nodes, edges: [edge('A', 'P'), edge('H', 'P')], capacities: [], criteria: CRITERES_CHAINE, firms: [], meta: meta() });
   assert.deepEqual(waves(sequence(m, scenario(m, { seuil_intrants: 50 }))), [['P']]);
-  const s = sequence(m, scenario(m, { seuil_intrants: 100 }));
+  const s = sequence(m, scenario(m, { seuil_intrants: 100, intrants_hors_filiere: 'bloquent' }));
   assert.deepEqual(waves(s), []);
   assert.deepEqual(s.bloques[0].bloque_par, [{ hs6: 'H', raison: 'hors_filiere', motif: null }]);
   // au seuil 50, l'intrant importé est à faciliter

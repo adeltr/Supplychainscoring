@@ -69,7 +69,9 @@ def build(cfg_f: dict, imports: pd.Series, labels_fr: dict[str, str], labels_en:
             # intrants de niveau 1 : on calcule aussi leurs propres intrants
             lvl1 = [q for q in cand["from"].unique() if q not in core]
             cand = pd.concat([cand, auto_edges_fn(lvl1)], ignore_index=True)
-            nodes, e = network.filiere_graph(core, cand, imports, p["max_intrants_amont"])
+            nodes, e = network.filiere_graph(core, cand, imports, p["max_intrants_amont"],
+                                             {"max_critiques": p["max_critiques_par_produit"],
+                                              "max_secondaires": p["max_secondaires_par_produit"]})
             st = network.stages(nodes, e)
             nmax = max(st.values()) if st else 1
             sl = {n: stage_label(n, nmax) for n in range(1, nmax + 1)}
@@ -78,7 +80,8 @@ def build(cfg_f: dict, imports: pd.Series, labels_fr: dict[str, str], labels_en:
                 node_rows.setdefault(k, {"hs6": k, "label": lab, "label_anglais": en, "ressource": None,
                     "ressource_note": None, "note": None, "pilote": k in pilot,
                     "frontiere": {}, "etapes": {}, "filieres": []})
-                node_rows[k]["frontiere"][fid] = False
+                # hors du cœur : intrant importé, hors filière (comme les catalyseurs de la plasturgie)
+                node_rows[k]["frontiere"][fid] = k not in core
             for r in e.to_dict("records"):
                 edge_rows.append({"from": r["from"], "to": r["to"], "kind": r["kind"], "source": "AUTO",
                     "note": f"Branche {r['bea_intrant']} → {r['bea_produit']} : {100 * r['coef_bea']:.1f} % de la production (BEA 2017) ; similarité des intitulés {r['similarite']:.2f}",

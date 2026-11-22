@@ -8,6 +8,8 @@ parametres:
   intrants_par_branche: 3
   poids_texte: 10
   max_intrants_amont: 40            # plafond des intrants ajoutés en amont, par filière
+  max_critiques_par_produit: 3      # élagage : intrants critiques gardés par produit (les plus lourds dans la valeur)
+  max_secondaires_par_produit: 2
 filieres:
   plasturgie: {nom: "Pétrochimie et plasturgie", source: manuel}
   cereales: {nom: "Céréales, meunerie et dérivés", source: auto,

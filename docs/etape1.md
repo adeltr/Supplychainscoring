@@ -3,8 +3,8 @@
 Généré le 2026-11-22 par `python -m pipeline.report`. Commerce : BACI 2022-2024 (moyenne annuelle, USD courants). Pays de référence : Égypte.
 
 - 60 produits HS6, 80 liens intrant → produit, 13 capacités, 13 entreprises.
-- Importations de la filière : 2,25 Md USD par an, soit 5,6 % des importations algériennes.
-- Statuts : 35 manquant, 13 partiel, 7 absent, 5 couvert.
+- Importations de la filière : 2,25 Md USD par an.
+- Statuts : 5 couvert, 13 partiel, 35 manquant, 7 absent.
 
 ## 1. Graphe de la filière
 
@@ -468,7 +468,7 @@ Sources des liens : PlasticsEurope, Eco-profiles of the European plastics indust
 
 ## 6. Avertissements
 
-- Graphe intrant → produit saisi à la main : les réseaux publiés (O'Clery et al. 2025, Fessina et al. 2025) reposent sur des données d'entreprises confidentielles et ne sont pas diffusés ; celui d'O'Clery est en outre au niveau HS4.
+- Réseaux publiés non diffusés (O'Clery et al. 2025, Fessina et al. 2025, Karbevska et Hidalgo 2025) : la plasturgie est saisie à la main ; les autres filières utilisent un réseau automatique (BEA 2017 + commerce BACI + intitulés), à faire valider par des experts.
 - Proximité, complexité et gain d'opportunité recalculés au niveau HS6 sur BACI ; la valeur HS4 du Growth Lab est conservée pour comparaison.
 - Emplois, intensité en capital et DRC estimés sur la structure des branches de l'UE (Eurostat) et le salaire moyen algérien (ONS 2022) : ordres de grandeur, pas des mesures algériennes.
 - Taux de change parallèle : à saisir par l'utilisateur.

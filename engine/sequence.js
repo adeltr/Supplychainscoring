@@ -21,13 +21,14 @@ export function sequence(model, scenario) {
   const today = scoreAll(model, scenario, dispo);
   const remaining = new Set([...roles].filter(([, r]) => r.role === 'candidat').map(([id]) => id));
   const seuil = k.seuil_intrants / 100;
+  const hfi = k.intrants_hors_filiere !== 'bloquent';
   const vagues = [];
   const planned = new Map();
 
   while (remaining.size) {
     const scores = scoreAll(model, scenario, dispo);
     const eligibles = [...remaining]
-      .filter((id) => criticalShare(model, id, dispo) >= seuil)
+      .filter((id) => criticalShare(model, id, dispo, hfi) >= seuil)
       .map((id) => ({ hs6: id, score: scores.get(id).score, detail: scores.get(id) }))
       .sort(byRank(model));
     if (!eligibles.length) break;
@@ -53,7 +54,7 @@ export function sequence(model, scenario) {
   const rootCause = (id, seen = new Set()) => {
     if (seen.has(id)) return null;
     seen.add(id);
-    for (const i of criticalInputs(model, id).filter((x) => !dispo.has(x))) {
+    for (const i of criticalInputs(model, id).filter((x) => !dispo.has(x) && !(hfi && model.nodes.get(x).frontier))) {
       const w = why(i);
       if (w !== 'non_planifie') return { hs6: i, raison: w, motif: roles.get(i).motif };
       const deeper = rootCause(i, seen);
@@ -62,10 +63,10 @@ export function sequence(model, scenario) {
     return null;
   };
   const bloques = [...remaining].sort().map((id) => {
-    const par = criticalInputs(model, id).filter((i) => !dispo.has(i))
+    const par = criticalInputs(model, id).filter((i) => !dispo.has(i) && !(hfi && model.nodes.get(i).frontier))
       .map((i) => ({ hs6: i, raison: why(i), motif: roles.get(i).motif }));
     return { hs6: id, bloque_par: par, cause_premiere: rootCause(id),
-      part_disponible: criticalShare(model, id, dispo), score_aujourdhui: today.get(id).score };
+      part_disponible: criticalShare(model, id, dispo, hfi), score_aujourdhui: today.get(id).score };
   });
   const exclus = [...roles].filter(([, r]) => r.role === 'exclu')
     .map(([id, r]) => ({ hs6: id, motif: r.motif, drc: r.drc ?? null, part_ue: r.part_ue ?? null,

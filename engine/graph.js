@@ -33,8 +33,10 @@ export const criticalInputs = (model, id) =>
   model.parents.get(id).filter((e) => e.kind === 'critique').map((e) => e.from);
 
 // Part (0 à 1) des intrants critiques disponibles. 1 s'il n'y en a aucun.
-export function criticalShare(model, id, dispo) {
-  const ins = criticalInputs(model, id);
+// Avec horsFiliereImportes, les intrants hors filière (importés) ne comptent pas.
+export function criticalShare(model, id, dispo, horsFiliereImportes = false) {
+  let ins = criticalInputs(model, id);
+  if (horsFiliereImportes) ins = ins.filter((i) => !model.nodes.get(i).frontier);
   return ins.length ? ins.filter((i) => dispo.has(i)).length / ins.length : 1;
 }
 

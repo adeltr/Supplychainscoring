@@ -45,7 +45,7 @@ export const scenario = (model, contraintes = {}, criteres = {}) => ({
   preset: 'equilibree',
   criteres: { ...Object.fromEntries(model.criteria.map((c) => [c.id, { actif: true, poids: c.poids_defaut }])), ...criteres },
   contraintes: { taux_change: 'officiel', exclure_drc_sup_1: false, inclure_partiels: true,
-    seuil_intrants: 100, projets_par_vague: 1, filtre_juridique: false, ...contraintes },
+    seuil_intrants: 100, projets_par_vague: 1, filtre_juridique: false, intrants_hors_filiere: 'bloquent', ...contraintes },
   params: {},
 });
 

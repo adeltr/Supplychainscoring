@@ -2,6 +2,285 @@
  "genere_le": "2026-11-22",
  "pays": "Algérie",
  "filiere": "Pétrochimie → plasturgie",
+ "filieres": [
+  {
+   "id": "plasturgie",
+   "nom": "Pétrochimie et plasturgie",
+   "source": "manuel",
+   "etapes_libelles": {
+    "1": "Matières premières",
+    "2": "Intermédiaires de base",
+    "3": "Monomères et intermédiaires",
+    "4": "Polymères et additifs",
+    "5": "Demi-produits",
+    "6": "Produits finis"
+   },
+   "importations_coeur_usd": 2251670421,
+   "nb_noeuds": 60,
+   "nb_coeur": 60
+  },
+  {
+   "id": "cereales",
+   "nom": "Céréales, meunerie et dérivés",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9 (aval)"
+   },
+   "importations_coeur_usd": 3681618395,
+   "nb_noeuds": 55,
+   "nb_coeur": 16
+  },
+  {
+   "id": "lait",
+   "nom": "Lait et produits laitiers",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5 (aval)"
+   },
+   "importations_coeur_usd": 1569663879,
+   "nb_noeuds": 14,
+   "nb_coeur": 7
+  },
+  {
+   "id": "huiles_sucre",
+   "nom": "Oléagineux, huiles et sucre",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15",
+    "16": "Étape 16",
+    "17": "Étape 17",
+    "18": "Étape 18 (aval)"
+   },
+   "importations_coeur_usd": 2808291062,
+   "nb_noeuds": 58,
+   "nb_coeur": 18
+  },
+  {
+   "id": "siderurgie",
+   "nom": "Sidérurgie et ouvrages en acier",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15",
+    "16": "Étape 16 (aval)"
+   },
+   "importations_coeur_usd": 3164553431,
+   "nb_noeuds": 133,
+   "nb_coeur": 93
+  },
+  {
+   "id": "metaux_non_ferreux",
+   "nom": "Aluminium, cuivre et câbles",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14 (aval)"
+   },
+   "importations_coeur_usd": 903443273,
+   "nb_noeuds": 76,
+   "nb_coeur": 36
+  },
+  {
+   "id": "construction",
+   "nom": "Matériaux de construction",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9 (aval)"
+   },
+   "importations_coeur_usd": 468710268,
+   "nb_noeuds": 80,
+   "nb_coeur": 40
+  },
+  {
+   "id": "papier",
+   "nom": "Papier et carton",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10 (aval)"
+   },
+   "importations_coeur_usd": 818489856,
+   "nb_noeuds": 75,
+   "nb_coeur": 35
+  },
+  {
+   "id": "pharmacie",
+   "nom": "Pharmacie",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11 (aval)"
+   },
+   "importations_coeur_usd": 1496318252,
+   "nb_noeuds": 72,
+   "nb_coeur": 32
+  },
+  {
+   "id": "textile",
+   "nom": "Textile, habillement et chaussures",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13 (aval)"
+   },
+   "importations_coeur_usd": 1729079735,
+   "nb_noeuds": 156,
+   "nb_coeur": 116
+  },
+  {
+   "id": "electrique",
+   "nom": "Équipements électriques et électroménager",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9 (aval)"
+   },
+   "importations_coeur_usd": 1560297725,
+   "nb_noeuds": 108,
+   "nb_coeur": 68
+  },
+  {
+   "id": "automobile",
+   "nom": "Automobile et pièces",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15 (aval)"
+   },
+   "importations_coeur_usd": 3548253692,
+   "nb_noeuds": 107,
+   "nb_coeur": 67
+  },
+  {
+   "id": "engrais",
+   "nom": "Engrais et chimie minérale",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12 (aval)"
+   },
+   "importations_coeur_usd": 215847851,
+   "nb_noeuds": 39,
+   "nb_coeur": 13
+  }
+ ],
  "pays_reference": "Égypte",
  "nomenclature": "HS2012",
  "periode_baci": "2022-2024",
@@ -131,24 +410,36 @@
   }
  },
  "decompte_qualite": {
-  "real": 360,
-  "estimated": 296,
-  "missing": 4
+  "real": 4728,
+  "estimated": 3702,
+  "missing": 238
  },
  "decompte_statuts": {
-  "manquant": 35,
-  "partiel": 13,
-  "absent": 7,
-  "couvert": 5
+  "manquant": 650,
+  "absent": 67,
+  "partiel": 55,
+  "couvert": 16
  },
- "importations_filiere_usd": 2251670419,
+ "importations_filiere_usd": 26500551509,
  "importations_pays_usd": 39907604829,
  "avertissements": [
-  "Graphe intrant → produit saisi à la main : les réseaux publiés (O'Clery et al. 2025, Fessina et al. 2025) reposent sur des données d'entreprises confidentielles et ne sont pas diffusés ; celui d'O'Clery est en outre au niveau HS4.",
+  "Réseaux publiés non diffusés (O'Clery et al. 2025, Fessina et al. 2025, Karbevska et Hidalgo 2025) : la plasturgie est saisie à la main ; les autres filières utilisent un réseau automatique (BEA 2017 + commerce BACI + intitulés), à faire valider par des experts.",
   "Proximité, complexité et gain d'opportunité recalculés au niveau HS6 sur BACI ; la valeur HS4 du Growth Lab est conservée pour comparaison.",
   "Emplois, intensité en capital et DRC estimés sur la structure des branches de l'UE (Eurostat) et le salaire moyen algérien (ONS 2022) : ordres de grandeur, pas des mesures algériennes.",
   "Taux de change parallèle : à saisir par l'utilisateur."
  ],
+ "validation_reseau": {
+  "liens_auto": 169,
+  "liens_critiques_manuels_testables": 58,
+  "precision_vs_manuel": 0.225,
+  "rappel_critiques": 0.517,
+  "avant_elagage": {
+   "liens_auto": 281,
+   "liens_critiques_manuels_testables": 58,
+   "precision_vs_manuel": 0.164,
+   "rappel_critiques": 0.621
+  }
+ },
  "sources": [
   {
    "nom": "BACI (CEPII)",
@@ -175,6 +466,11 @@
   {
    "nom": "Eurostat, SBS (sbs_ovw_act), UE à 27, NACE Rév. 2 à 4 chiffres",
    "url": "https://ec.europa.eu/eurostat/databrowser/view/sbs_ovw_act/default/table",
+   "present": true
+  },
+  {
+   "nom": "BEA, tableaux entrées-sorties détaillés 2017 ; Census, table HS → NAICS 2016",
+   "url": "https://apps.bea.gov/industry/iTables%20Static%20Files/AllTablesIO.zip",
    "present": true
   }
  ]

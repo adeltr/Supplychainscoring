@@ -80,8 +80,12 @@ def upstreamness(use: pd.DataFrame, output: pd.Series) -> pd.Series:
 
 def build_edges(outputs: list[str], hs_bea: pd.DataFrame, a: pd.DataFrame, world: pd.Series,
                 text: TextIndex, upstream: pd.Series, uv: dict[str, float], seuil: float = 0.01,
-                seuil_critique: float = 0.05, k: int = 3, poids_texte: float = 10.0) -> pd.DataFrame:
-    """Liens candidats intrant → produit pour chaque HS6 de `outputs`."""
+                seuil_critique: float = 0.05, k: int = 3, poids_texte: float = 10.0,
+                intermediaires: set[str] | None = None) -> pd.DataFrame:
+    """Liens candidats intrant → produit pour chaque HS6 de `outputs`.
+
+    `intermediaires` : si fourni, seuls ces HS6 (biens intermédiaires au sens de
+    la BEC) peuvent être des intrants."""
     hb = hs_bea.dropna(subset=["bea"]).set_index("hs6")["bea"]
     goods = {c for c in a.index if c[:1] in "123"}
     by_comm = hb.groupby(hb).apply(lambda s: list(s.index)).to_dict()
@@ -94,7 +98,8 @@ def build_edges(outputs: list[str], hs_bea: pd.DataFrame, a: pd.DataFrame, world
         for comm, coef in col[col >= seuil].items():
             if comm not in goods:
                 continue
-            cands = [q for q in by_comm.get(comm, []) if q != p and q in world.index]
+            cands = [q for q in by_comm.get(comm, []) if q != p and q in world.index
+                     and (intermediaires is None or q in intermediaires)]
             same = comm == ind
             if same:   # même branche : intrant moins cher à la tonne et intitulé proche
                 cands = [q for q in cands if q in uv and p in uv and uv[q] < 0.95 * uv[p] and text.sim(p, q) >= 0.1]
@@ -143,11 +148,27 @@ def break_cycles(edges: pd.DataFrame) -> pd.DataFrame:
     return edges.loc[sorted(keep)]
 
 
-def filiere_graph(core: list[str], edges: pd.DataFrame, imports: pd.Series, max_amont: int = 40) -> tuple[list[str], pd.DataFrame]:
+def prune(edges: pd.DataFrame, max_critiques: int = 3, max_secondaires: int = 2, max_meme_branche: int = 1) -> pd.DataFrame:
+    """Garde, pour chaque produit, ses intrants les plus lourds dans la valeur :
+    au plus `max_critiques` liens critiques, `max_secondaires` secondaires, et
+    `max_meme_branche` lien interne à sa propre branche."""
+    if edges.empty:
+        return edges
+    e = edges.sort_values("part_valeur", ascending=False)
+    same = e[e["meme_branche"]].groupby("to").head(max_meme_branche)
+    other = e[~e["meme_branche"]]
+    crit = other[other["kind"] == "critique"].groupby("to").head(max_critiques)
+    sec = other[other["kind"] == "secondaire"].groupby("to").head(max_secondaires)
+    return pd.concat([same, crit, sec]).sort_index()
+
+
+def filiere_graph(core: list[str], edges: pd.DataFrame, imports: pd.Series, max_amont: int = 40,
+                  elagage: dict | None = None) -> tuple[list[str], pd.DataFrame]:
     """Nœuds et liens d'une filière : le cœur, ses intrants directs, puis les
     intrants critiques de ces intrants ; les intrants sont classés par
     importations algériennes et plafonnés à `max_amont`."""
     core = list(dict.fromkeys(core))
+    edges = prune(edges, **(elagage or {}))
     e1 = edges[edges["to"].isin(core)]
     lvl1 = [q for q in e1["from"].unique() if q not in core]
     e2 = edges[edges["to"].isin(lvl1) & (edges["kind"] == "critique")]

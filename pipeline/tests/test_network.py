@@ -59,3 +59,11 @@ def test_expansion_des_codes_naics():
     assert bea._expand("11111-2") == ["11111", "11112"]
     assert bea._expand("3251") == ["3251"]
     assert bea._expand("abc") == []
+
+
+def test_elagage_garde_les_intrants_les_plus_lourds():
+    e = edges_df([("A", "P", 0.2, False, 3, 1, "critique", 0.20), ("B", "P", 0.2, False, 3, 1, "critique", 0.10),
+                  ("C", "P", 0.2, False, 3, 1, "critique", 0.05), ("D", "P", 0.02, False, 3, 1, "secondaire", 0.02),
+                  ("E", "P", 0.02, False, 3, 1, "secondaire", 0.01)])
+    kept = network.prune(e, max_critiques=2, max_secondaires=1)
+    assert set(kept["from"]) == {"A", "B", "D"}

@@ -27,10 +27,15 @@ La similarité est un cosinus TF-IDF entre les intitulés anglais (BACI) du prod
 - *Entre branches*, les liens sont classés par l'indice d'éloignement de la demande finale (Antràs, Chor, Fally et Hillberry, 2012), calculé sur la même table BEA. Un lien contraire à cet ordre n'est gardé que s'il ne ferme pas de cycle. On ne coupe pas tous les liens « à rebours », parce que l'indice place l'extraction de gaz en aval de la pétrochimie : une partie du gaz est consommée par les ménages.
 - *Étape d'un produit* : longueur du plus long chemin depuis un produit sans intrant.
 
+**Filtre des intrants.** Seuls les biens intermédiaires au sens de la classification BEC de l'ONU peuvent être des intrants : produits primaires et transformés destinés à l'industrie, fournitures industrielles, carburants, pièces de biens d'équipement et de matériel de transport (BEC 111, 121, 21, 22, 31, 322, 42, 53). Cela écarte les biens de consommation et d'équipement (whisky, tabac manufacturé, voitures), qui sortaient sinon comme intrants.
+
+**Élagage.** Chaque produit garde au plus 3 intrants critiques et 2 secondaires, les plus lourds dans sa valeur, et au plus un lien interne à sa branche. Sans élagage, les graphes avaient 6 à 9 intrants par produit et jusqu'à 28 étapes.
+
 **Composition d'une filière.**
 - *Cœur* : les HS6 des positions listées dans `config/filieres.yaml` que l'Algérie importe pour au moins 3 M USD par an.
 - *Intrants ajoutés* : les intrants directs du cœur, puis les intrants critiques de ces intrants.
 - *Plafond* : 40 intrants par filière, classés par importations algériennes.
+- *Statut des intrants ajoutés* : ils sont « hors filière », c'est-à-dire importés, comme les catalyseurs dans la plasturgie. La feuille de route d'une filière porte sur son cœur. Avec la contrainte « intrants hors filière : restent importés » (par défaut), ils ne bloquent pas le lancement ; le score pénalise toujours la dépendance aux importations.
 
 ## 3. Validation sur la plasturgie
 
@@ -42,9 +47,11 @@ La plasturgie a un graphe saisi à la main et sourcé (58 liens critiques). Le r
 | + similarité des intitulés, 2 par branche | 198 | 43 % | 17 % |
 | **+ similarité des intitulés, 3 par branche (retenu)** | 281 | **62 %** | 16 % |
 | idem, après suppression des cycles | 269 | 60 % | 17 % |
+| **idem, après filtre BEC et élagage (en service)** | 169 | **52 %** | **23 %** |
 
 **Lecture.**
-- Le rappel (60 %) est la mesure utile : il dit combien de liens qu'un expert jugerait critiques le réseau retrouve.
+- L'élagage échange un peu de rappel (60 % → 52 %) contre des graphes lisibles et une meilleure précision.
+- Le rappel est la mesure utile : il dit combien de liens qu'un expert jugerait critiques le réseau retrouve.
 - La « précision » de 17 % sous-estime la qualité réelle. Le graphe manuel n'est pas exhaustif, et beaucoup de liens automatiques en plus sont plausibles (l'éthylène et le propène entrent dans de nombreux produits chimiques). D'autres sont des faux positifs (sel → noir de carbone).
 - Les liens manqués sont surtout des cas où l'intitulé du produit ne nomme pas sa matière (« caisses en plastique » ne dit pas « polypropylène »).
 

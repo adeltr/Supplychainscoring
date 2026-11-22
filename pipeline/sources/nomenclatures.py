@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import re
 import urllib.request
 from pathlib import Path
 
@@ -38,8 +39,25 @@ def labels_fr() -> dict[str, str]:
     for line in p.read_text(encoding="utf-8").splitlines():
         code, _, lab = line.partition("\t")
         if len(code) == 6 and code.isdigit():
-            out[code] = lab.strip()
+            out[code] = clean_label(lab)
     return out
+
+
+def clean_label(lab: str) -> str:
+    """Retire les historiques de la NC (« …(2002-2500);ancien libellé (1988-1995) »)."""
+    lab = re.split(r"\s*\(\d{4}-\d{4}\)", lab.strip())[0].strip()
+    return lab.rstrip(" ;,")
+
+
+BEC_URL = "https://unstats.un.org/unsd/classifications/Econ/tables/HS%202012%20to%20BEC%20Correlation%20and%20conversion%20tables.xls"
+# Biens intermédiaires au sens de la BEC (ONU) : seuls ceux-ci peuvent être des intrants.
+BEC_INTERMEDIAIRES = {"111", "121", "21", "22", "31", "322", "42", "53"}
+
+
+def hs6_to_bec() -> dict[str, str]:
+    p = _fetch(RAW / "un" / "hs2012_bec.xls", BEC_URL)
+    d = pd.read_excel(p, "Conversion HS 2012-BEC", dtype=str, header=None).iloc[7:, 2:4].dropna()
+    return dict(zip(d[2].str.strip(), d[3].str.strip()))
 
 
 def section(division: str) -> str | None:

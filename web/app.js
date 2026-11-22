@@ -7,6 +7,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (x, d = 0) => (x == null ? 'n.d.' : x.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d }));
 const usd = (x) => (x == null ? 'non disponible' : x >= 1e9 ? `${fmt(x / 1e9, 2)} Md USD` : x >= 1e6 ? `${fmt(x / 1e6, x >= 1e8 ? 0 : 1)} M USD` : x >= 1e3 ? `${fmt(x / 1e3, 0)} k USD` : `${fmt(x, 0)} USD`);
+const short = (t, n = 70) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t);
 const pct = (x) => (x == null ? 'n.d.' : `${fmt(100 * x, 0)} %`);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -50,7 +51,7 @@ const presetLabel = (id) => (id === 'personnalise' ? 'Personnalisé' : S.model.m
 const usesDemo = () => !!S.scenario.params.demo;
 const qtag = (q) => (q === 'real' ? '' : `<span class="tag ${q}">${QUAL[q]}</span>`);
 const stTag = (n) => `<span class="tag st"><span class="dot" style="background:var(--st-${n.status})"></span>${STATUTS[n.status]}</span>${n.a_verifier ? ' <span class="tag verif">à vérifier</span>' : ''}`;
-const nodeBtn = (id) => `<button class="linkish" data-node="${id}">${esc(label(id))}</button>`;
+const nodeBtn = (id) => `<button class="linkish" data-node="${id}" title="${esc(label(id))}">${esc(short(label(id), 90))}</button>`;
 
 // ---------- Graphe : disposition calculée une fois ----------
 const NW = 184, NH = 36, GY = 8, GX = 64, PADX = 8, PADY = 30;
@@ -167,6 +168,7 @@ function settingsHtml() {
     <fieldset><legend>Contraintes</legend>
       <div class="field"><label for="k-taux_change">Taux de change du DRC</label>${sel('taux_change', [['officiel', 'officiel'], ['parallele', 'parallèle']], k.taux_change)}</div>
       <div class="field"><label for="k-seuil_intrants">Intrants critiques exigés</label>${sel('seuil_intrants', [[0, '0 %'], [50, '50 %'], [100, '100 %']], k.seuil_intrants)}</div>
+      <div class="field"><label for="k-intrants_hors_filiere">Intrants hors filière</label>${sel('intrants_hors_filiere', [['importes', 'restent importés'], ['bloquent', 'bloquent']], k.intrants_hors_filiere)}</div>
       <div class="field"><label for="k-projets_par_vague">Projets par vague</label><input type="number" id="k-projets_par_vague" data-k="projets_par_vague" min="1" max="20" value="${k.projets_par_vague}"></div>
       <label class="field"><span>Exclure les maillons de DRC ≥ 1</span><input type="checkbox" id="k-exclure_drc_sup_1" data-kb="exclure_drc_sup_1" ${k.exclure_drc_sup_1 ? 'checked' : ''}></label>
       <label class="field"><span>Inclure les maillons déjà produits en partie</span><input type="checkbox" id="k-inclure_partiels" data-kb="inclure_partiels" ${k.inclure_partiels ? 'checked' : ''}></label>
@@ -490,7 +492,7 @@ function bind() {
     if (t.id === 'preset') return change((s) => { const p = s.params; Object.assign(s, E.fromPreset(S.model, t.value)); s.params = p; });
     if (d.critW) return change((s) => { s.criteres[d.critW].poids = +t.value; });
     if (d.critOn) return change((s) => { s.criteres[d.critOn].actif = t.checked; });
-    if (d.k) return change((s) => { s.contraintes[d.k] = d.k === 'taux_change' ? t.value : Math.max(d.k === 'projets_par_vague' ? 1 : 0, +t.value || 0); });
+    if (d.k) return change((s) => { s.contraintes[d.k] = ['taux_change', 'intrants_hors_filiere'].includes(d.k) ? t.value : Math.max(d.k === 'projets_par_vague' ? 1 : 0, +t.value || 0); });
     if (d.kb) return change((s) => { s.contraintes[d.kb] = t.checked; });
     if (d.p) return change((s) => { s.params[d.p] = t.value === '' ? null : +t.value; });
     if (d.pb) return change((s) => { s.params[d.pb] = t.checked; });
@@ -532,7 +534,7 @@ const filiereMeta = () => S.data.meta.filieres.find((f) => f.id === S.filiere);
 function viewEnsemble() {
   const rows = S.data.meta.filieres.map((f) => {
     const m = modelFor(f.id), seq = E.sequence(m, S.scenario);
-    const first = seq.ordre.slice(0, 4).map((id) => esc(m.nodes.get(id).label)).join(' ; ');
+    const first = seq.ordre.slice(0, 4).map((id) => `<span title="${esc(m.nodes.get(id).label)}">${esc(short(m.nodes.get(id).label, 60))}</span>`).join(' ; ');
     const imp = [...m.nodes.values()].reduce((s, n) => s + (n.imports_usd.raw ?? 0), 0);
     return { f, seq, first, imp, n: m.nodes.size };
   }).sort((a, b) => b.imp - a.imp);

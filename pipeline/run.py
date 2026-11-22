@@ -49,13 +49,15 @@ def main() -> None:
     text = network.TextIndex(labels_en)
     up = network.upstreamness(a, out)
     world = trade["exports"].groupby("k")["exports"].sum() / len(cfg["annees_baci"])
+    bec = nomenclatures.hs6_to_bec()
+    inter = {k for k, b in bec.items() if b in nomenclatures.BEC_INTERMEDIAIRES}
     memo: dict[str, pd.DataFrame] = {}
     def auto_edges(outputs):
         todo = [p for p in outputs if p not in memo]
         if todo:
             e = network.build_edges(todo, hs_bea, a, world, text, up, uv, seuil=fp["seuil_coef_bea"],
                                     seuil_critique=fp["seuil_critique_bea"], k=fp["intrants_par_branche"],
-                                    poids_texte=fp["poids_texte"])
+                                    poids_texte=fp["poids_texte"], intermediaires=inter)
             for p in todo:
                 memo[p] = e[e["to"] == p]
         return pd.concat([memo[p] for p in outputs], ignore_index=True) if outputs else network.build_edges([], hs_bea, a, world, text, up, uv)
@@ -79,9 +81,11 @@ def main() -> None:
     # validation du réseau automatique sur la filière saisie à la main
     pilot = pd.read_csv(ROOT / "data" / "manual" / "nodes.csv", dtype=str)
     pe = pd.read_csv(ROOT / "data" / "manual" / "edges.csv", dtype=str)
-    v = network.validate(auto_edges(list(pilot[pilot["stage"].astype(int) > 1]["hs6"])), pe, set(pilot["hs6"]))
-    outputs["meta"]["validation_reseau"] = {k: v[k] for k in ("liens_auto", "liens_critiques_manuels_testables",
-                                                              "precision_vs_manuel", "rappel_critiques")}
+    cand = auto_edges(list(pilot[pilot["stage"].astype(int) > 1]["hs6"]))
+    keys = ("liens_auto", "liens_critiques_manuels_testables", "precision_vs_manuel", "rappel_critiques")
+    v = network.validate(cand, pe, set(pilot["hs6"]))
+    vp = network.validate(network.prune(cand, fp["max_critiques_par_produit"], fp["max_secondaires_par_produit"]), pe, set(pilot["hs6"]))
+    outputs["meta"]["validation_reseau"] = {**{k: vp[k] for k in keys}, "avant_elagage": {k: v[k] for k in keys}}
     outputs["meta"]["sources"] = [baci.describe(), growthlab.describe(), wits.describe(), eurostat.describe(), bea.describe()]
     validate(outputs)
     OUT.mkdir(parents=True, exist_ok=True)

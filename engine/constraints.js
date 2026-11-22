@@ -11,6 +11,7 @@ export const DEFAULT_CONSTRAINTS = {
   seuil_intrants: 50,           // 0 | 50 | 100
   projets_par_vague: 4,
   filtre_juridique: false,
+  intrants_hors_filiere: 'importes', // importes : restent importés et ne bloquent pas | bloquent
 };
 
 // role : 'disponible' (couvert), 'candidat', 'exclu', 'hors_filiere'

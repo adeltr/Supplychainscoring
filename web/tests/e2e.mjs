@@ -11,7 +11,14 @@ const page_url = new URL('dist/chaines-de-valeur-algerie.html', root).href;
 const shots = process.argv.includes('--captures');
 const names = ['nodes', 'edges', 'capacities', 'criteria', 'firms', 'meta'];
 const data = Object.fromEntries(await Promise.all(names.map(async (n) => [n, JSON.parse(await readFile(new URL(`data/out/${n}.json`, root), 'utf8'))])));
-const model = await createModel(data);
+// Sous-ensemble de la filière pilote, construit comme dans l'interface.
+const pid = 'plasturgie';
+const pf = data.meta.filieres.find((f) => f.id === pid);
+const pnodes = data.nodes.filter((n) => n.filieres.includes(pid)).map((n) => ({ ...n, stage: n.etapes[pid], frontier: !!n.frontiere?.[pid] }));
+const pids = new Set(pnodes.map((n) => n.hs6));
+const pedges = data.edges.filter((e) => e.filieres.includes(pid) && pids.has(e.from) && pids.has(e.to));
+const pdata = { ...data, nodes: pnodes, edges: pedges };
+const model = await createModel(pdata);
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: shots ? 2 : 1 });
@@ -24,8 +31,8 @@ const cards = () => page.locator('.wave:not(.blocked) .card').count();
 
 await page.goto(page_url);
 await page.waitForSelector('g.node');
-assert.equal(await page.locator('g.node').count(), data.nodes.length, 'un nœud affiché par produit');
-assert.equal(await page.locator('path.edge').count(), data.edges.length, 'une arête affichée par lien');
+assert.equal(await page.locator('g.node').count(), pnodes.length, 'un nœud affiché par produit');
+assert.equal(await page.locator('path.edge').count(), pedges.length, 'une arête affichée par lien');
 assert.equal(await page.locator('#banner .banner').count(), 0, 'pas de bandeau démo par défaut');
 await shot('01-chaine-score');
 
@@ -114,6 +121,7 @@ await shot('08-robustesse');
 
 await go('donnees');
 assert.equal(await page.locator('.fiche').count(), data.criteria.length);
+void pf;
 await shot('09-donnees');
 
 // Vue d'ensemble : une ligne par filière ; changement de filière.

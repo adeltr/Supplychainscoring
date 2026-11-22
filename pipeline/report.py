@@ -31,14 +31,17 @@ def main() -> None:
     load = lambda n: json.loads((OUT / f"{n}.json").read_text(encoding="utf-8"))
     nodes, edges, caps, crits, firms, meta = (load(n) for n in
                                               ["nodes", "edges", "capacities", "criteria", "firms", "meta"])
+    # rapport de l'étape 1 : filière pilote seulement
+    nodes = [n for n in nodes if "plasturgie" in n.get("filieres", ["plasturgie"])]
+    ids = {n["hs6"] for n in nodes}
+    edges = [e for e in edges if "plasturgie" in e.get("filieres", ["plasturgie"]) and e["from"] in ids and e["to"] in ids]
     label = {n["hs6"]: n["label"] for n in nodes}
     L = [f"# Étape 1 : filière {meta['filiere']}, {meta['pays']}", "",
          f"Généré le {meta['genere_le']} par `python -m pipeline.report`. Commerce : BACI {meta['periode_baci']} "
          f"(moyenne annuelle, USD courants). Pays de référence : {meta['pays_reference']}.", "",
          f"- {len(nodes)} produits HS6, {len(edges)} liens intrant → produit, {len(caps)} capacités, {len(firms)} entreprises.",
-         f"- Importations de la filière : {usd(meta['importations_filiere_usd'])} USD par an, soit "
-         f"{100 * meta['importations_filiere_usd'] / meta['importations_pays_usd']:.1f} % des importations algériennes.".replace(".", ",", 1),
-         "- Statuts : " + ", ".join(f"{v} {k}" for k, v in meta["decompte_statuts"].items()) + ".",
+         f"- Importations de la filière : {usd(sum(n['imports_usd']['raw'] or 0 for n in nodes))} USD par an.",
+         "- Statuts : " + ", ".join(f"{sum(n['status'] == k for n in nodes)} {k}" for k in ("couvert", "partiel", "manquant", "absent")) + ".",
          "", "## 1. Graphe de la filière", "", "```mermaid", "flowchart LR"]
     stages = sorted({(n["stage"], n["stage_label"]) for n in nodes})
     for s, lab in stages:

@@ -14,7 +14,9 @@ L'outil répond à trois questions de politique commerciale et industrielle :
 
 Il produit pour chaque scénario de réglage une feuille de route en vagues, une fiche par produit et une liste d'entreprises éligibles. Il ne remplace pas une étude de faisabilité : il sert à ordonner les questions et à rendre visibles les arbitrages. Il ne désigne aucune entreprise. Il ne recommande aucune restriction d'importation sans en chiffrer l'impact sur les utilisateurs algériens du produit.
 
-La filière pilote compte 60 produits du Système harmonisé à six chiffres (HS6) en six étapes : matières premières (gaz, propane, produits raffinés, sel), intermédiaires de base, monomères, polymères et additifs, demi-produits, produits finis. Elle représente 2,25 milliards de dollars d'importations par an, 5,6 % des importations algériennes.
+L'outil couvre treize filières et 788 produits du Système harmonisé à six chiffres (HS6), soit 26,5 milliards de dollars d'importations par an, 66 % des importations algériennes.
+- **Filière pilote :** la pétrochimie et plasturgie (60 produits en six étapes, 2,25 milliards de dollars). Son graphe est saisi à la main et chaque lien est sourcé.
+- **Douze autres filières :** céréales, lait, oléagineux et sucre, sidérurgie, aluminium et cuivre, matériaux de construction, papier, pharmacie, textile, électrique, automobile, engrais. Leur graphe est construit automatiquement à partir de données publiques (section 2) ; c'est un premier jet à faire valider par des experts.
 
 ## 2. Données
 
@@ -30,7 +32,9 @@ La filière pilote compte 60 produits du Système harmonisé à six chiffres (HS
 
 **Taux de change.** Officiel : Banque mondiale, 131,61 DZD par dollar (moyenne 2025). Parallèle : aucune source officielle ; l'utilisateur le saisit.
 
-**Graphe intrant → produit et coefficients techniques.** Les deux réseaux produit-produit publiés ont été examinés. Celui d'O'Clery et al. (2025) est construit au niveau HS4 à partir de transactions d'entreprises britanniques sous licence, non accessibles aux chercheurs extérieurs. Celui de Fessina et al. (2025) repose sur les données confidentielles des entreprises italiennes (ISTAT). Aucun n'est téléchargeable. Les 80 liens sont donc saisis à la main d'après les procédés industriels, avec une justification par lien. Un lien est **critique** si la production est impossible sans lui, **secondaire** s'il s'agit d'un additif ou d'un intrant substituable. Chaque lien critique porte un coefficient technique en tonnes d'intrant par tonne de produit : stœchiométrie pour la chimie, pertes de 3 % pour la transformation, et prise en compte de la base commerciale (le formaldéhyde se vend en solution à 37 %).
+**Graphe intrant → produit, filières automatiques.** Les tableaux entrées-sorties détaillés des États-Unis (BEA, 2017, 402 produits) disent quelles branches fournissent chaque branche, et dans quelle proportion. À l'intérieur de chaque branche fournisseuse, on retient les HS6 les plus échangés dont l'intitulé est proche de celui du produit. Seuls les biens intermédiaires (classification BEC de l'ONU) peuvent être des intrants. Les cycles sont supprimés à l'aide de l'indice d'éloignement de la demande finale (Antràs et al., 2012). Chaque produit garde au plus trois intrants critiques et deux secondaires. Validé sur la plasturgie : le réseau automatique retrouve 52 % des liens critiques saisis à la main. Méthode détaillée dans `docs/reseau.md`. Les intitulés français viennent de la nomenclature combinée d'Eurostat ; la branche NACE, de la chaîne HS → CPC → CITI de l'ONU, au niveau du groupe.
+
+**Graphe intrant → produit, plasturgie, et coefficients techniques.** Trois réseaux produit-produit publiés ont été examinés. Celui d'O'Clery et al. (2025) est construit au niveau HS4 à partir de transactions d'entreprises britanniques sous licence, non accessibles aux chercheurs extérieurs. Celui de Fessina et al. (2025) repose sur les données confidentielles des entreprises italiennes (ISTAT). Celui de Karbevska et Hidalgo (2025) est construit sur des données régionales payantes. Aucun n'est téléchargeable. Les 80 liens sont donc saisis à la main d'après les procédés industriels, avec une justification par lien. Un lien est **critique** si la production est impossible sans lui, **secondaire** s'il s'agit d'un additif ou d'un intrant substituable. Chaque lien critique porte un coefficient technique en tonnes d'intrant par tonne de produit : stœchiométrie pour la chimie, pertes de 3 % pour la transformation, et prise en compte de la base commerciale (le formaldéhyde se vend en solution à 37 %).
 
 **Production locale et entreprises.** Vingt-trois sources publiques (rapport annuel de Sonatrach, ministère des Hydrocarbures, presse, entreprises, mémoires) attestent ou démentent la production locale de 20 produits et décrivent 13 entreprises. Chaque attribution est citée.
 
@@ -101,6 +105,7 @@ Toute modification fait passer en scénario « personnalisé » ; revenir aux va
 - l'exclusion des produits de DRC ≥ 1 ;
 - l'inclusion ou non des produits déjà fabriqués en partie ;
 - le seuil d'intrants critiques locaux exigé avant lancement (0, 50 ou 100 %) ;
+- le traitement des intrants hors filière : par défaut, ils restent importés et ne bloquent pas le lancement ; en option, ils bloquent ;
 - le nombre de projets par vague ;
 - un filtre optionnel d'exposition à l'Accord d'association avec l'UE (part de l'UE dans les importations ≥ 50 %).
 
@@ -144,7 +149,8 @@ Ce calcul mesure la sensibilité aux poids, pas la fiabilité des données.
 - **Production intérieure invisible.** Les données miroir ne voient que les exportations ; les statuts « partiel » dépendent de la visibilité en ligne des producteurs. 21 statuts de produits de transformation restent à vérifier.
 - **RCA et hydrocarbures.** Les hydrocarbures écrasent le RCA algérien ; hors chapitre 27, cinq produits supplémentaires dépassent 1.
 - **Agrégation HS6.** Un HS6 regroupe plusieurs produits ; le 392690 (autres ouvrages) est hétérogène. En HS 2012, le PE linéaire basse densité est inclus dans le 390110.
-- **Graphe saisi à la main.** Les 80 liens et leurs coefficients sont à faire relire par un ingénieur procédés.
+- **Graphe saisi à la main.** Les 80 liens de la plasturgie et leurs coefficients sont à faire relire par un ingénieur procédés.
+- **Réseaux automatiques.** Ils reposent sur la technologie américaine de 2017 et retrouvent la moitié des liens critiques d'un graphe expert. Hors plasturgie, les statuts sont calculés sans recherche de sources, et ni les capacités ni les entreprises ne sont recensées.
 - **Coûts européens.** Emplois, investissement et DRC reposent sur la technologie européenne et ne valent qu'au niveau de la branche : tous les produits d'une branche partagent la même intensité en travail et en capital. Le DRC est indicatif. Il ignore les coûts propres à l'Algérie (logistique, financement, délais de construction) et suppose la productivité européenne.
 - **Prix mondiaux.** Les prix unitaires de BACI mêlent des qualités différentes ; la valeur ajoutée aux prix mondiaux est sensible à la période (2015-2024 retenue).
 - **Échelle minimale efficace approximative.** Approchée par la médiane des exportations des pays compétitifs.
@@ -152,7 +158,7 @@ Ce calcul mesure la sensibilité aux poids, pas la fiabilité des données.
 - **Biais de visibilité des entreprises.** Treize entreprises recensées, toutes visibles en ligne ; la capacité financière n'est connue pour aucune.
 - **Score additif.** Une moyenne pondérée suppose qu'un bon critère compense un mauvais ; les contraintes fixent ce qui ne se compense pas.
 - **Proxy juridique.** L'exposition à l'Accord d'association est approchée par la part de l'UE dans les importations.
-- **Portée.** Résultats valables pour la filière pilote ; les normalisations sont relatives aux 60 produits.
+- **Portée.** Les normalisations sont relatives aux produits de chaque filière : un score de 60 dans une filière n'est pas comparable à un score de 60 dans une autre.
 
 ## 7. Vers la V2
 
@@ -178,6 +184,8 @@ Les schémas des données administratives sont prêts (`pipeline/schemas/v2_*.sc
 - Liu E. (2019), « Industrial Policies in Production Networks », *Quarterly Journal of Economics*, 134(4).
 - O'Clery N. et al. (2025), « Deciphering the global production network from cross-border firm transactions », arXiv:2508.12315.
 - Fessina M., Tacchella A., Zaccaria A. (2025), « Product-level value chains from firm data », arXiv:2505.01133.
+- Karbevska L., Hidalgo C. A. (2025), « Mapping global value chains at the product level », *EPJ Data Science*, 14:21.
+- BEA, tableaux entrées-sorties détaillés 2017 ; US Census, table HS → NAICS 2016 ; ONU, correspondances HS 2012 → CPC 2.1 → CITI rév. 4 et HS 2012 → BEC.
 - Eurostat, *Structural business statistics*, sbs_ovw_act ; Banque mondiale, WITS-TRAINS et PA.NUS.FCRF ; ONS, enquête sur les salaires 2022.
 
 Les sources sur la production locale et les entreprises (S1 à S23) sont dans `data/manual/sources.csv`.
