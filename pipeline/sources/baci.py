@@ -105,7 +105,16 @@ def labels() -> tuple[pd.DataFrame, pd.DataFrame]:
             prod = pd.read_csv(fh, dtype=str)
         with zf.open(f"country_codes_{VERSION}.csv") as fh:
             ctry = pd.read_csv(fh)
+    ctry["country_name"] = ctry["country_name"].map(_fix_mojibake)
     return prod, ctry
+
+
+def _fix_mojibake(s: str) -> str:
+    """Certains noms du fichier pays sont encodés deux fois (ex. « TÃ¼rkiye »)."""
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return s
 
 
 def describe() -> dict:

@@ -5,6 +5,10 @@
   "scripts": {
     "test": "node --test \"engine/tests/*.test.js\"",
     "pipeline": "python3 -m pipeline.run",
+    "build": "node web/build.mjs",
     "serve": "python3 -m http.server 8765"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

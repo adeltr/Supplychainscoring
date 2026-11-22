@@ -28,29 +28,45 @@ export function perturb(scenario, amplitude, random) {
 
 const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
 
-export function monteCarlo(model, scenario, { tirages = 500, amplitude = 0.5, topN = 10, seed = 1, onProgress } = {}) {
+// Exécution par tranches : step(n) fait n tirages de plus, result() rend l'état courant.
+// Le résultat ne dépend que de la graine et du nombre total de tirages, pas du découpage.
+export function monteCarloRunner(model, scenario, { amplitude = 0.5, topN = 10, seed = 1 } = {}) {
   const random = rng(seed);
   const stats = new Map();
+  let tirages = 0;
   const get = (id) => stats.get(id) ?? stats.set(id, { top: 0, vague1: 0, planifie: 0, rangs: [], vagues: [] }).get(id);
-  for (let t = 0; t < tirages; t++) {
-    const seq = sequence(model, perturb(scenario, amplitude, random));
-    seq.ordre.forEach((id, i) => {
-      const s = get(id), p = seq.planned.get(id);
-      s.planifie += 1;
-      if (i < topN) s.top += 1;
-      if (p.vague === 1) s.vague1 += 1;
-      s.rangs.push(i + 1); s.vagues.push(p.vague);
-    });
-    if (onProgress && t % 25 === 0) onProgress(t / tirages);
-  }
-  const out = new Map();
-  for (const [id, s] of stats) {
-    const r = s.rangs.sort((a, b) => a - b), v = s.vagues.sort((a, b) => a - b);
-    out.set(id, { part_top_n: s.top / tirages, part_vague_1: s.vague1 / tirages,
-      part_planifie: s.planifie / tirages, vague_mediane: quantile(v, 0.5),
-      rang_p5: quantile(r, 0.05), rang_median: quantile(r, 0.5), rang_p95: quantile(r, 0.95) });
-  }
-  return { par_noeud: out, tirages, amplitude, topN, seed };
+  return {
+    get tirages() { return tirages; },
+    step(n) {
+      for (let t = 0; t < n; t++) {
+        const seq = sequence(model, perturb(scenario, amplitude, random));
+        seq.ordre.forEach((id, i) => {
+          const s = get(id), p = seq.planned.get(id);
+          s.planifie += 1;
+          if (i < topN) s.top += 1;
+          if (p.vague === 1) s.vague1 += 1;
+          s.rangs.push(i + 1); s.vagues.push(p.vague);
+        });
+      }
+      tirages += n;
+    },
+    result() {
+      const out = new Map();
+      for (const [id, s] of stats) {
+        const r = [...s.rangs].sort((a, b) => a - b), v = [...s.vagues].sort((a, b) => a - b);
+        out.set(id, { part_top_n: s.top / tirages, part_vague_1: s.vague1 / tirages,
+          part_planifie: s.planifie / tirages, vague_mediane: quantile(v, 0.5),
+          rang_p5: quantile(r, 0.05), rang_median: quantile(r, 0.5), rang_p95: quantile(r, 0.95) });
+      }
+      return { par_noeud: out, tirages, amplitude, topN, seed };
+    },
+  };
+}
+
+export function monteCarlo(model, scenario, { tirages = 500, ...opts } = {}) {
+  const run = monteCarloRunner(model, scenario, opts);
+  run.step(tirages);
+  return run.result();
 }
 
 // Sensibilité : effet du retrait de chaque critère actif sur le top N.

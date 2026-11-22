@@ -1,0 +1,43 @@
+// Construit l'interface : node web/build.mjs
+//  1. génère web/criteria-modules.gen.js à partir du dossier engine/criteria/
+//     (un critère calculé ajouté est pris sans rien modifier d'autre) ;
+//  2. écrit web/index.html (développement, modules chargés tels quels) ;
+//  3. écrit dist/chaines-de-valeur-algerie.html : page autonome, données incluses.
+import { build } from 'esbuild';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+
+const root = new URL('../', import.meta.url);
+const read = (p) => readFile(new URL(p, root), 'utf8');
+
+const ids = (await readdir(new URL('engine/criteria/', root)))
+  .filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => f.slice(0, -3)).sort();
+await writeFile(new URL('web/criteria-modules.gen.js', root),
+  '// Fichier généré par web/build.mjs. Ne pas modifier à la main.\n' +
+  ids.map((id) => `import ${id} from '../engine/criteria/${id}.js';`).join('\n') +
+  `\nexport const computed = { ${ids.join(', ')} };\n`);
+
+const TITLE = 'Chaînes de valeur Algérie';
+const FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">';
+const body = await read('web/body.html');
+const css = await read('web/style.css');
+
+await writeFile(new URL('web/index.html', root), `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${TITLE}</title>${FONTS}<link rel="stylesheet" href="style.css"></head>
+<body>
+${body}<script type="module" src="app.js"></script>
+</body></html>
+`);
+
+const names = ['nodes', 'edges', 'capacities', 'criteria', 'firms', 'meta'];
+const data = Object.fromEntries(await Promise.all(names.map(async (n) => [n, JSON.parse(await read(`data/out/${n}.json`))])));
+const out = await build({ entryPoints: [new URL('web/app.js', root).pathname], bundle: true, format: 'iife',
+  minify: true, write: false, target: 'es2020' });
+const js = out.outputFiles[0].text.replaceAll('</script', '<\\/script');
+const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+await mkdir(new URL('dist/', root), { recursive: true });
+await writeFile(new URL('dist/chaines-de-valeur-algerie.html', root),
+  `<title>${TITLE}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n${FONTS}\n<style>\n${css}</style>\n${body}` +
+  `<script>window.__DATA__=${json};</script>\n<script>${js}</script>\n`);
+console.log(`critères calculés : ${ids.join(', ')}`);
+console.log(`page autonome : ${(js.length + json.length + css.length) / 1e3 | 0} ko`);

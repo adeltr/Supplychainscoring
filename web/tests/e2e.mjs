@@ -1,0 +1,122 @@
+// Test de bout en bout sur la page autonome : node web/tests/e2e.mjs
+// Vérifie que l'interface affiche exactement ce que calcule le moteur.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { createModel, fromPreset, sequence } from '../../engine/index.js';
+
+const root = new URL('../../', import.meta.url);
+const page_url = new URL('dist/chaines-de-valeur-algerie.html', root).href;
+const shots = process.argv.includes('--captures');
+const names = ['nodes', 'edges', 'capacities', 'criteria', 'firms', 'meta'];
+const data = Object.fromEntries(await Promise.all(names.map(async (n) => [n, JSON.parse(await readFile(new URL(`data/out/${n}.json`, root), 'utf8'))])));
+const model = await createModel(data);
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: shots ? 2 : 1 });
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push(String(e)));
+const shot = async (name) => { if (shots) await page.screenshot({ path: new URL(`docs/captures/${name}.png`, root).pathname, fullPage: true }); };
+const go = async (v) => { await page.click(`a[href="#${v}"]`); await page.waitForSelector(`nav.tabs a[href="#${v}"][aria-current="page"]`); };
+const cards = () => page.locator('.wave:not(.blocked) .card').count();
+
+await page.goto(page_url);
+await page.waitForSelector('g.node');
+assert.equal(await page.locator('g.node').count(), data.nodes.length, 'un nœud affiché par produit');
+assert.equal(await page.locator('path.edge').count(), data.edges.length, 'une arête affichée par lien');
+assert.equal(await page.locator('#banner .banner').count(), 0, 'pas de bandeau démo par défaut');
+await shot('01-chaine-score');
+
+// Aucune arête ne remonte de l'aval vers l'amont.
+const backwards = await page.evaluate(() => [...document.querySelectorAll('path.edge')].filter((p) => {
+  const m = p.getAttribute('d').match(/M([\d.]+),.* ([\d.]+),[\d.]+$/); return +m[2] <= +m[1]; }).length);
+assert.equal(backwards, 0);
+
+// Lentilles
+for (const lens of ['feuille', 'statut', 'critere']) { await page.click(`[data-lens="${lens}"]`); await shot(`02-lentille-${lens}`); }
+await page.click('[data-lens="score"]');
+
+// Clic sur un nœud : amont et aval mis en évidence, fiche affichée.
+await page.click('g.node[data-node="390120"]');
+assert.equal(await page.locator('g.node.up').count(), model.ancestors.get('390120').size);
+assert.equal(await page.locator('g.node.down').count(), model.descendants.get('390120').size);
+const base = sequence(model, fromPreset(model, 'equilibree'));
+const sheet = await page.locator('#sheet').innerText();
+assert.match(sheet, /Polyéthylène haute densité/);
+assert.ok(sheet.includes(`vague ${base.planned.get('390120').vague}`), 'la fiche donne la vague du moteur');
+assert.ok(sheet.includes('non une désignation'), 'la liste d\'entreprises est présentée comme indicative');
+assert.ok(sheet.includes('Surcoût annuel estimé'), 'la protection est chiffrée');
+await page.check('#isolate');
+assert.ok(await page.locator('g.node.dim').count() > 0);
+await shot('03-noeud-isole-et-fiche');
+await page.keyboard.press('Escape');
+assert.equal(await page.locator('#sheet').count(), 0);
+
+// Feuille de route : mêmes chiffres que le moteur.
+await go('feuille');
+assert.equal(await cards(), base.ordre.length);
+assert.equal(await page.locator('.wave:not(.blocked)').count(), base.vagues.length);
+const first = await page.locator('.wave:not(.blocked) .card .t').first().innerText();
+assert.ok(first.includes(model.nodes.get(base.ordre[0]).label));
+await shot('04-feuille-de-route');
+
+// Changer le seuil d'intrants modifie le nombre de projets comme dans le moteur.
+await page.selectOption('#k-seuil_intrants', '100');
+const s100 = fromPreset(model, 'equilibree'); s100.contraintes.seuil_intrants = 100;
+const seq100 = sequence(model, s100);
+assert.equal(await cards(), seq100.ordre.length);
+assert.equal(await page.locator('.wave.blocked .card').count(), seq100.bloques.length + seq100.exclus.length);
+assert.match(await page.locator('#settings legend').first().innerText(), /PERSONNALISÉ/i, 'passage en scénario personnalisé');
+await shot('05-feuille-apres-changement');
+await page.click('#undo');
+assert.equal(await cards(), base.ordre.length);
+assert.match(await page.locator('#settings legend').first().innerText(), /ÉQUILIBRÉE/i, 'retour au préréglage');
+
+// Préréglage
+await page.selectOption('#preset', 'souverainete');
+assert.equal(await cards(), sequence(model, fromPreset(model, 'souverainete')).ordre.length);
+
+// Valeurs de démonstration : bandeau visible, DRC actif.
+await page.check('#p-demo');
+assert.equal(await page.locator('#banner .banner').count(), 1);
+await page.check('#k-exclure_drc_sup_1');
+const sd = fromPreset(model, 'souverainete'); sd.params.demo = true; sd.contraintes.exclure_drc_sup_1 = true;
+assert.equal(await cards(), sequence(model, sd).ordre.length);
+await shot('06-demo-drc');
+await page.uncheck('#p-demo'); await page.selectOption('#preset', 'equilibree');
+
+// Tous les critères désactivés : pas de score, pas d'erreur.
+for (const c of data.criteria) await page.uncheck(`#on-${c.id}`);
+assert.equal(errors.length, 0, errors.join('\n'));
+await page.selectOption('#preset', 'equilibree');
+
+// Comparaison : A = B donne des lignes plates et une corrélation de 1.
+await go('comparer');
+await shot('07-comparer');
+await page.selectOption('#cmpB', 'equilibree');
+assert.equal(await page.locator('.slope line.up, .slope line.down').count(), 0);
+assert.match(await page.locator('.kv dd').first().innerText(), /^1,00/);
+
+// Robustesse : reproductible à graine égale.
+await go('robustesse');
+const run = async () => { await page.click('#mc-run'); await page.waitForSelector('.rob'); return page.locator('.rob').innerText(); };
+const r1 = await run(), r2 = await run();
+assert.equal(r1, r2);
+await shot('08-robustesse');
+
+await go('donnees');
+assert.equal(await page.locator('.fiche').count(), data.criteria.length);
+await shot('09-donnees');
+
+// Téléphone : pas de défilement horizontal de la page.
+await page.setViewportSize({ width: 400, height: 800 });
+await page.goto(page_url + '#chaine'); await page.reload(); await page.waitForSelector('g.node');
+assert.equal(await page.locator('#settings-box[open]').count(), 0, 'réglages repliés sur téléphone');
+assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'pas de débordement à 400 px');
+await shot('10-telephone');
+
+assert.equal(errors.length, 0, errors.join('\n'));
+await browser.close();
+console.log('e2e : tout passe');

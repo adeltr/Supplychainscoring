@@ -14,3 +14,14 @@ export async function loadModules(criteria, base = new URL('./criteria/', import
   }
   return modules;
 }
+
+// Variante sans import dynamique (page autonome) : `computed` associe chaque
+// critère calculé à son module. Ce dictionnaire est généré par web/build.mjs.
+export function modulesFrom(criteria, computed) {
+  const modules = {};
+  for (const c of criteria) {
+    modules[c.id] = c.type === 'donnee' ? donnee : computed[c.id];
+    if (typeof modules[c.id]?.compute !== 'function') throw new Error(`critère ${c.id} : module sans compute()`);
+  }
+  return modules;
+}

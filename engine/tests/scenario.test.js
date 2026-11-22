@@ -118,3 +118,12 @@ test('filière réelle : chaque nœud dans une seule catégorie, pour chaque pr�
     for (const p of seq.planned.values()) assert.equal(p.detail.qualite.demo, 0);
   }
 });
+
+test('Monte Carlo par tranches : même résultat qu\'en une fois', async () => {
+  const { monteCarloRunner } = await import('../index.js');
+  const m = await trois();
+  const o = { amplitude: 0.8, topN: 2, seed: 3 };
+  const run = monteCarloRunner(m, scenario(m), o);
+  run.step(100); run.step(200);
+  assert.deepEqual(run.result().par_noeud.get('P2'), monteCarlo(m, scenario(m), { ...o, tirages: 300 }).par_noeud.get('P2'));
+});
