@@ -24,6 +24,21 @@ const S = { settingsOpen: window.innerWidth > 900, view: 'chaine', lens: 'score'
 
 async function loadData() {
   if (window.__DATA__) return window.__DATA__;
+  try {   // version publiée : données à côté de la page
+    const r = await fetch('data.json');
+    if (r.ok && r.body) {   // progression visible : les données pèsent plusieurs mégaoctets
+      const reader = r.body.getReader(), parts = [];
+      let n = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); n += value.length;
+        const m = document.getElementById('main');
+        if (m) m.textContent = `Chargement des données : ${(n / 1e6).toFixed(1)} Mo reçus…`;
+      }
+      return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+    }
+  } catch { /* version de développement : fichiers séparés ci-dessous */ }
   const names = ['nodes', 'edges', 'capacities', 'criteria', 'firms', 'meta'];
   const parts = await Promise.all(names.map((n) => fetch(`../data/out/${n}.json`).then((r) => r.json())));
   return Object.fromEntries(names.map((n, i) => [n, parts[i]]));
@@ -540,7 +555,7 @@ function viewEnsemble() {
   }).sort((a, b) => b.imp - a.imp);
   const tot = rows.reduce((s, r) => s + r.imp, 0);
   return `<div class="panel stack"><h2>Vue d'ensemble des filières</h2>
-    <p class="muted" style="max-width:80ch">Treize filières, ${S.data.nodes.length} produits HS6, ${usd(S.data.meta.importations_filiere_usd)} d'importations par an (${pct(S.data.meta.importations_filiere_usd / S.data.meta.importations_pays_usd)} des importations algériennes). La pétrochimie et plasturgie a un graphe saisi à la main et sourcé ; les autres utilisent un réseau automatique (tableaux entrées-sorties BEA, commerce mondial, intitulés HS), qui retrouve ${pct(S.data.meta.validation_reseau?.rappel_critiques)} des liens critiques de la plasturgie. Ces réseaux sont un premier jet à faire valider par des experts de chaque filière.</p>
+    <p class="muted" style="max-width:80ch">${S.data.meta.filieres.length} filières, ${S.data.nodes.length} produits HS6, ${usd(S.data.meta.importations_filiere_usd)} d'importations par an (${pct(S.data.meta.importations_filiere_usd / S.data.meta.importations_pays_usd)} des importations algériennes). La pétrochimie et plasturgie a un graphe saisi à la main et sourcé ; les ${S.data.meta.filieres.length - 1} autres utilisent un réseau automatique (tableaux entrées-sorties BEA, commerce mondial, intitulés HS), qui retrouve ${pct(S.data.meta.validation_reseau?.rappel_critiques)} des liens critiques de la plasturgie. Ces réseaux sont un premier jet à faire valider par des experts de chaque filière.</p>
     <div class="scroll-x"><table><thead><tr><th>Filière</th><th>Graphe</th><th class="n">Produits</th><th class="n">Importations</th><th class="n">Projets</th><th class="n">Bloqués</th><th>Premiers projets (scénario ${esc(presetLabel(S.scenario.preset))})</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td><button class="linkish" data-filiere="${r.f.id}">${esc(r.f.nom)}</button></td><td><span class="tag ${r.f.source === 'auto' ? 'estimated' : ''}">${r.f.source === 'auto' ? 'automatique' : 'saisi et sourcé'}</span></td><td class="n">${r.n}</td><td class="n">${usd(r.imp)}</td><td class="n">${r.seq.ordre.length}</td><td class="n">${r.seq.bloques.length + r.seq.exclus.length}</td><td>${r.first}</td></tr>`).join('')}
     </tbody></table></div><p class="muted small">Importations de l'ensemble des produits de chaque filière, intrants compris ; un même produit peut appartenir à plusieurs filières (total sans doublon : ${usd(tot === 0 ? 0 : S.data.meta.importations_filiere_usd)}).</p></div>`;
@@ -552,7 +567,7 @@ async function start() {
   S.all = new Map(data.nodes.map((n) => [n.hs6, n]));
   if (!data.meta.filieres) data.meta.filieres = [{ id: 'plasturgie', nom: data.meta.filiere, source: 'manuel', etapes_libelles: {} }];
   for (const n of data.nodes) { n.filieres ??= ['plasturgie']; n.etapes ??= { plasturgie: n.stage }; n.frontiere ??= { plasturgie: n.frontier }; }
-  for (const e of data.edges) e.filieres ??= ['plasturgie'];
+  for (const e of data.edges) { e.filieres ??= ['plasturgie']; e.source ??= data.meta.source_liens_auto; }
   S.model = modelFor('plasturgie');
   S.scenario = E.fromPreset(S.model, 'equilibree');
   setFiliere('plasturgie');

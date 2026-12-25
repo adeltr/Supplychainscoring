@@ -36,3 +36,24 @@ filieres:
     coeur: ["4011", "4013", "7007", "8407", "8408", "8409", "8483", "8511", "8512", "8701", "8702", "8703", "8704", "8706", "8707", "8708", "9401"]}
   engrais: {nom: "Engrais et chimie minérale", source: auto,
     coeur: ["2503", "2510", "2804", "2807", "2808", "2809", "2814", "2815", "2834", "2835", "3102", "3103", "3104", "3105"]}
+  # --- domaines ajoutés en décembre 2026 ---
+  machines: {nom: "Machines et équipements industriels", source: auto, seuil_import_coeur_usd: 10000000,
+    coeur: ["84"], exclure: ["8407", "8408", "8409", "8415", "8418", "8450", "8471", "8483"]}
+  viandes_poisson: {nom: "Viandes, poisson et produits de la mer", source: auto,
+    coeur: ["02", "03", "1601", "1602", "1604", "1605"]}
+  fruits_legumes: {nom: "Fruits, légumes et conserves", source: auto,
+    coeur: ["07", "08", "20"]}
+  cafe_boissons: {nom: "Café, thé, épices et boissons", source: auto,
+    coeur: ["09", "2101", "2201", "2202", "2203", "2204", "2206", "2208"]}
+  chimie: {nom: "Chimie organique, peintures et produits chimiques divers", source: auto,
+    coeur: ["29", "32", "38"]}
+  hygiene_cosmetique: {nom: "Savons, détergents et cosmétiques", source: auto,
+    coeur: ["33", "34"]}
+  caoutchouc: {nom: "Caoutchouc et pneumatiques", source: auto,
+    coeur: ["40"]}
+  bois_meubles: {nom: "Bois et meubles", source: auto,
+    coeur: ["44", "9401", "9403", "9404"]}
+  electronique: {nom: "Électronique et informatique", source: auto,
+    coeur: ["8471", "8473", "8517", "8523", "8525", "8526", "8527", "8528", "8529", "8541", "8542"]}
+  instruments: {nom: "Instruments de mesure, d'optique et médicaux", source: auto,
+    coeur: ["90"]}

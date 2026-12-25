@@ -36,9 +36,11 @@ def load(codes: list[str], reporter: str = "012") -> dict[str, dict | None]:
     """Droit moyen simple (%) de la dernière année disponible, par HS6."""
     RAW.mkdir(parents=True, exist_ok=True)
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    for c in codes:
-        if c not in cache or (cache[c] or {}).get("erreur"):
-            cache[c] = _fetch(c, reporter)
+    todo = [c for c in codes if c not in cache or (cache[c] or {}).get("erreur")]
+    for n, c in enumerate(todo, 1):
+        cache[c] = _fetch(c, reporter)
+        if n % 50 == 0:   # sauvegarde progressive : une interruption ne perd pas tout
+            CACHE.write_text(json.dumps(cache, indent=1))
     CACHE.write_text(json.dumps(cache, indent=1))
     return {c: (cache[c] if cache[c] and "taux_pct" in cache[c] else None) for c in codes}
 

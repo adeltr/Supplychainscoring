@@ -61,8 +61,10 @@ def build(cfg_f: dict, imports: pd.Series, labels_fr: dict[str, str], labels_en:
             fil = {"id": fid, "nom": f["nom"], "source": "manuel", "noeuds": nodes, "coeur": nodes,
                    "etapes_libelles": {str(k): v for k, v in sorted(sl.items())}}
         else:
+            seuil = f.get("seuil_import_coeur_usd", p["seuil_import_coeur_usd"])
+            excl = tuple(f.get("exclure", []))
             core = [k for k in imports.index if any(k.startswith(x) for x in f["coeur"])
-                    and imports[k] >= p["seuil_import_coeur_usd"]]
+                    and not (excl and k.startswith(excl)) and imports[k] >= seuil]
             core = sorted(core, key=lambda k: -imports[k])
             outputs = core
             cand = auto_edges_fn(outputs)

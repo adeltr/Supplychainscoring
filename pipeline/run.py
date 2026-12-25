@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 import jsonschema
+import pandas as pd
 import yaml
 
 from pipeline.build import assemble
@@ -30,8 +31,11 @@ def main() -> None:
     cfg = yaml.safe_load((ROOT / "config" / "projet.yaml").read_text(encoding="utf-8"))
     trade = baci.load(cfg["annees_baci"], cfg["pays"]["baci"])
     _, ctry = baci.labels()
-    gl = growthlab.load(cfg["pays"]["iso3"], cfg["annee_growthlab"])
-    import pandas as pd
+    try:   # facultatif : sert seulement à comparer nos calculs HS6 aux valeurs HS4 du Growth Lab
+        gl = growthlab.load(cfg["pays"]["iso3"], cfg["annee_growthlab"])
+    except FileNotFoundError as exc:
+        print(f"Growth Lab absent, comparaison HS4 omise : {exc}")
+        gl = pd.DataFrame(columns=["hs4", "distance", "cog", "pci", "export_rca"])
     y0, y1 = cfg["annees_series"]
     series = baci.load_series(list(range(y0, y1 + 1)), cfg["pays"]["baci"])
     py = cfg["annees_prix"]

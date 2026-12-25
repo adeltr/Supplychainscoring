@@ -31,6 +31,11 @@ ${body}<script type="module" src="app.js"></script>
 
 const names = ['nodes', 'edges', 'capacities', 'criteria', 'firms', 'meta'];
 const data = Object.fromEntries(await Promise.all(names.map(async (n) => [n, JSON.parse(await read(`data/out/${n}.json`))])));
+// Allègement de la page autonome : on retire les champs vides et les textes répétés
+// à l'identique sur chaque lien automatique (rappelés une fois dans meta).
+const prune = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+data.meta.source_liens_auto = data.edges.find((e) => e.origine === 'auto')?.source ?? null;
+data.edges = data.edges.map((e) => prune(e.origine === 'auto' ? { ...e, source: undefined, source_verifiee_en_ligne: undefined } : e));
 const out = await build({ entryPoints: [new URL('web/app.js', root).pathname], bundle: true, format: 'iife',
   minify: true, write: false, target: 'es2020' });
 const js = out.outputFiles[0].text.replaceAll('</script', '<\\/script');
@@ -39,5 +44,24 @@ await mkdir(new URL('dist/', root), { recursive: true });
 await writeFile(new URL('dist/chaines-de-valeur-algerie.html', root),
   `<title>${TITLE}</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n${FONTS}\n<style>\n${css}</style>\n${body}` +
   `<script>window.__DATA__=${json};</script>\n<script>${js}</script>\n`);
+// Version publiable : document complet, script et données à côté (data.json chargé par fetch).
+const SEARCH = "Outil d'aide à la décision sur les chaînes de valeur industrielles de l'Algérie : pour chaque filière, un graphe des produits de l'amont à l'aval, un score configurable, une feuille de route en vagues, des fiches produits, la comparaison de scénarios et un test de robustesse. Ressemble à un tableau de bord de politique industrielle.";
+const site = new URL('dist/site/', root);
+await mkdir(site, { recursive: true });
+const appSite = await build({ entryPoints: [new URL('web/app.js', root).pathname], bundle: true, format: 'iife',
+  minify: false, write: false, target: 'es2020' });
+await writeFile(new URL('app.js', site), appSite.outputFiles[0].text);
+await writeFile(new URL('data.json', site), JSON.stringify(data));
+await writeFile(new URL('index.html', site), `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${TITLE}</title>
+<meta name="claude:search" content="${SEARCH}">
+${FONTS}
+<style>
+${css}</style></head>
+<body>
+${body}<script src="app.js"></script>
+</body></html>
+`);
 console.log(`critères calculés : ${ids.join(', ')}`);
 console.log(`page autonome : ${(js.length + json.length + css.length) / 1e3 | 0} ko`);
