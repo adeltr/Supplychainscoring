@@ -16,13 +16,16 @@ export function paramsOf(model, scenario) {
 }
 
 // Valeur brute et normalisée de chaque critère pour chaque nœud, dans l'état `dispo`.
-export function evaluate(model, scenario, dispo) {
+// `base` : table déjà calculée dont on reprend les critères qui ne dépendent pas
+// de l'état de la chaîne (seuls les critères `dynamique` sont recalculés).
+export function evaluate(model, scenario, dispo, base = null) {
   const ctx = { model, dispo, params: paramsOf(model, scenario) };
   const ids = [...model.nodes.keys()];
   const table = new Map();
   for (const c of model.criteria) {
     const mod = model.modules[c.id];
     if (!mod) throw new Error(`critère ${c.id} : aucun module chargé`);
+    if (base && !mod.dynamique && base.has(c.id)) { table.set(c.id, base.get(c.id)); continue; }
     const cells = ids.map((id) => mod.compute(model.nodes.get(id), ctx, c));
     const norm = normalize(cells.map((x) => x.raw), c.normalisation, c.sens);
     table.set(c.id, new Map(ids.map((id, i) => [id, { ...cells[i], norm: norm[i] }])));
@@ -51,7 +54,9 @@ export function scoreNode(model, scenario, table, id) {
   return { score, couverture: sumWAll ? sumW / sumWAll : 0, contributions, qualite };
 }
 
-export function scoreAll(model, scenario, dispo) {
-  const table = evaluate(model, scenario, dispo);
-  return new Map([...model.nodes.keys()].map((id) => [id, scoreNode(model, scenario, table, id)]));
+export function scoreAll(model, scenario, dispo, base = null) {
+  const table = evaluate(model, scenario, dispo, base);
+  const out = new Map([...model.nodes.keys()].map((id) => [id, scoreNode(model, scenario, table, id)]));
+  out.table = table;
+  return out;
 }

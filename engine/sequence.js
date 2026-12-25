@@ -19,6 +19,7 @@ export function sequence(model, scenario) {
   const roles = classify(model, scenario);
   const dispo = initialAvailable(model);
   const today = scoreAll(model, scenario, dispo);
+  const base = today.table;   // critères indépendants de l'état : calculés une fois
   const remaining = new Set([...roles].filter(([, r]) => r.role === 'candidat').map(([id]) => id));
   const seuil = k.seuil_intrants / 100;
   const hfi = k.intrants_hors_filiere !== 'bloquent';
@@ -26,7 +27,7 @@ export function sequence(model, scenario) {
   const planned = new Map();
 
   while (remaining.size) {
-    const scores = scoreAll(model, scenario, dispo);
+    const scores = scoreAll(model, scenario, dispo, base);
     const eligibles = [...remaining]
       .filter((id) => criticalShare(model, id, dispo, hfi) >= seuil)
       .map((id) => ({ hs6: id, score: scores.get(id).score, detail: scores.get(id) }))

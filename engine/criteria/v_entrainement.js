@@ -1,5 +1,6 @@
 // Importations des produits situés en aval et pas encore disponibles.
 export default {
+  dynamique: true, // dépend de l'état de la chaîne : recalculé à chaque vague
   compute(node, ctx) {
     let total = 0;
     const aval = [];

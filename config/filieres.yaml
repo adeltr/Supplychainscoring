@@ -2,7 +2,7 @@
 # Le réseau des filières « auto » est construit par pipeline/build/network.py
 # (BEA 2017 + commerce BACI + intitulés) ; celui de la plasturgie est saisi à la main.
 parametres:
-  seuil_import_coeur_usd: 3000000   # un produit du cœur n'est retenu que si l'Algérie en importe au moins autant par an
+  seuil_import_coeur_usd: 0         # tous les produits importés sont scorés ; l'interface filtre l'affichage
   seuil_coef_bea: 0.01              # part minimale d'une branche fournisseuse dans la production
   seuil_critique_bea: 0.05          # à partir de cette part, le lien est critique
   intrants_par_branche: 3
@@ -37,7 +37,7 @@ filieres:
   engrais: {nom: "Engrais et chimie minérale", source: auto,
     coeur: ["2503", "2510", "2804", "2807", "2808", "2809", "2814", "2815", "2834", "2835", "3102", "3103", "3104", "3105"]}
   # --- domaines ajoutés en décembre 2026 ---
-  machines: {nom: "Machines et équipements industriels", source: auto, seuil_import_coeur_usd: 10000000,
+  machines: {nom: "Machines et équipements industriels", source: auto,
     coeur: ["84"], exclure: ["8407", "8408", "8409", "8415", "8418", "8450", "8471", "8483"]}
   viandes_poisson: {nom: "Viandes, poisson et produits de la mer", source: auto,
     coeur: ["02", "03", "1601", "1602", "1604", "1605"]}
