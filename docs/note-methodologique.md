@@ -14,21 +14,21 @@ L'outil répond à trois questions de politique commerciale et industrielle :
 
 Il produit pour chaque scénario de réglage une feuille de route en vagues, une fiche par produit et une liste d'entreprises éligibles. Il ne remplace pas une étude de faisabilité : il sert à ordonner les questions et à rendre visibles les arbitrages. Il ne désigne aucune entreprise. Il ne recommande aucune restriction d'importation sans en chiffrer l'impact sur les utilisateurs algériens du produit.
 
-L'outil couvre treize filières et 788 produits du Système harmonisé à six chiffres (HS6), soit 26,5 milliards de dollars d'importations par an, 66 % des importations algériennes.
+L'outil couvre vingt-trois filières et 1 182 produits du Système harmonisé à six chiffres (HS6), soit 34,5 milliards de dollars d'importations par an, 86 % des importations algériennes.
 - **Filière pilote :** la pétrochimie et plasturgie (60 produits en six étapes, 2,25 milliards de dollars). Son graphe est saisi à la main et chaque lien est sourcé.
-- **Douze autres filières :** céréales, lait, oléagineux et sucre, sidérurgie, aluminium et cuivre, matériaux de construction, papier, pharmacie, textile, électrique, automobile, engrais. Leur graphe est construit automatiquement à partir de données publiques (section 2) ; c'est un premier jet à faire valider par des experts.
+- **Vingt-deux autres filières :** céréales, lait, oléagineux et sucre, sidérurgie, aluminium et cuivre, matériaux de construction, papier, pharmacie, textile, électrique, automobile, engrais, machines et équipements, viandes et poisson, fruits et légumes, café et boissons, chimie, savons et cosmétiques, caoutchouc, bois et meubles, électronique, instruments. Leur graphe est construit automatiquement à partir de données publiques (section 2) ; c'est un premier jet à faire valider par des experts.
 
 ## 2. Données
 
 **Commerce.** BACI (CEPII, version 202601, HS 2012). Niveaux : moyenne 2022-2024. Séries annuelles : 2012-2024. Prix unitaires mondiaux (dollars par tonne) : moyenne 2015-2024, pour ne pas dépendre du pic des prix du gaz de 2022. BACI réconcilie les déclarations des deux pays ; pour l'Algérie, les flux reposent largement sur ce que déclarent ses partenaires (données miroir).
 
-**Complexité et proximité.** Recalculées au niveau HS6 sur BACI 2022-2024 avec la méthode standard (Hidalgo et Hausmann, 2009) : 5 062 produits et les pays exportant plus d'un milliard de dollars par an. Le Growth Lab ne publie ces indicateurs qu'au niveau HS4 ; ses valeurs servent de contrôle. Agrégées au niveau HS4, nos valeurs sont corrélées à celles du Growth Lab à 0,87 pour la complexité, 0,88 pour la proximité et 0,84 pour le gain d'opportunité.
+**Complexité et proximité.** Recalculées au niveau HS6 sur BACI 2022-2024 avec la méthode standard (Hidalgo et Hausmann, 2009) : 5 062 produits et les pays exportant plus d'un milliard de dollars par an. Le Growth Lab ne publie ces indicateurs qu'au niveau HS4 ; ses valeurs servent de contrôle. Agrégées au niveau HS4, nos valeurs étaient corrélées à celles du Growth Lab à 0,87 pour la complexité, 0,88 pour la proximité et 0,84 pour le gain d'opportunité. (Cette comparaison est omise depuis décembre 2026 : la copie du Growth Lab sur Harvard Dataverse renvoie vers une page de maintenance.)
 
 **Structure de coût des branches.** Eurostat, statistiques structurelles d'entreprises (sbs_ovw_act), Union européenne à 27, 2022, au niveau des branches NACE à quatre chiffres (13 branches). Chaque produit est rattaché à sa branche (`data/manual/hs_nace.csv`). Deux cellules confidentielles sont complétées par différence entre la branche parente et les branches sœurs publiées, ou par la branche parente.
 
 **Salaire.** Office national des statistiques, enquête 2022 : salaire net moyen de 43 500 DZD par mois.
 
-**Droits de douane.** WITS-TRAINS (Banque mondiale), droit moyen simple appliqué par l'Algérie en 2023, pour les 60 produits.
+**Droits de douane.** WITS-TRAINS (Banque mondiale), droit moyen simple appliqué par l'Algérie en 2023, obtenu par une requête groupée ; 96 % des produits sont couverts (les codes HS 2012 disparus de la nomenclature déclarée en 2023 restent sans droit).
 
 **Taux de change.** Officiel : Banque mondiale, 131,61 DZD par dollar (moyenne 2025). Parallèle : aucune source officielle ; l'utilisateur le saisit.
 

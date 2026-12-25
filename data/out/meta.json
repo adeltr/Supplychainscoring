@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-11-22",
+ "genere_le": "2026-12-25",
  "pays": "Algérie",
  "filiere": "Pétrochimie → plasturgie",
  "filieres": [
@@ -279,6 +279,219 @@
    "importations_coeur_usd": 215847851,
    "nb_noeuds": 39,
    "nb_coeur": 13
+  },
+  {
+   "id": "machines",
+   "nom": "Machines et équipements industriels",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14 (aval)"
+   },
+   "importations_coeur_usd": 3518721710,
+   "nb_noeuds": 140,
+   "nb_coeur": 100
+  },
+  {
+   "id": "viandes_poisson",
+   "nom": "Viandes, poisson et produits de la mer",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8 (aval)"
+   },
+   "importations_coeur_usd": 264227965,
+   "nb_noeuds": 43,
+   "nb_coeur": 10
+  },
+  {
+   "id": "fruits_legumes",
+   "nom": "Fruits, légumes et conserves",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8 (aval)"
+   },
+   "importations_coeur_usd": 741251714,
+   "nb_noeuds": 62,
+   "nb_coeur": 24
+  },
+  {
+   "id": "cafe_boissons",
+   "nom": "Café, thé, épices et boissons",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6 (aval)"
+   },
+   "importations_coeur_usd": 354333843,
+   "nb_noeuds": 30,
+   "nb_coeur": 10
+  },
+  {
+   "id": "chimie",
+   "nom": "Chimie organique, peintures et produits chimiques divers",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15",
+    "16": "Étape 16",
+    "17": "Étape 17",
+    "18": "Étape 18 (aval)"
+   },
+   "importations_coeur_usd": 1376348098,
+   "nb_noeuds": 125,
+   "nb_coeur": 85
+  },
+  {
+   "id": "hygiene_cosmetique",
+   "nom": "Savons, détergents et cosmétiques",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13 (aval)"
+   },
+   "importations_coeur_usd": 543723737,
+   "nb_noeuds": 55,
+   "nb_coeur": 20
+  },
+  {
+   "id": "caoutchouc",
+   "nom": "Caoutchouc et pneumatiques",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11 (aval)"
+   },
+   "importations_coeur_usd": 352440829,
+   "nb_noeuds": 60,
+   "nb_coeur": 20
+  },
+  {
+   "id": "bois_meubles",
+   "nom": "Bois et meubles",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12 (aval)"
+   },
+   "importations_coeur_usd": 599716518,
+   "nb_noeuds": 68,
+   "nb_coeur": 28
+  },
+  {
+   "id": "electronique",
+   "nom": "Électronique et informatique",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11 (aval)"
+   },
+   "importations_coeur_usd": 1097374624,
+   "nb_noeuds": 62,
+   "nb_coeur": 30
+  },
+  {
+   "id": "instruments",
+   "nom": "Instruments de mesure, d'optique et médicaux",
+   "source": "auto",
+   "etapes_libelles": {
+    "1": "Étape 1 (amont)",
+    "2": "Étape 2",
+    "3": "Étape 3",
+    "4": "Étape 4",
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11",
+    "12": "Étape 12 (aval)"
+   },
+   "importations_coeur_usd": 764040620,
+   "nb_noeuds": 96,
+   "nb_coeur": 56
   }
  ],
  "pays_reference": "Égypte",
@@ -410,17 +623,17 @@
   }
  },
  "decompte_qualite": {
-  "real": 4728,
-  "estimated": 3702,
-  "missing": 238
+  "real": 7036,
+  "estimated": 5471,
+  "missing": 495
  },
  "decompte_statuts": {
-  "manquant": 650,
-  "absent": 67,
-  "partiel": 55,
-  "couvert": 16
+  "manquant": 989,
+  "absent": 112,
+  "partiel": 64,
+  "couvert": 17
  },
- "importations_filiere_usd": 26500551509,
+ "importations_filiere_usd": 34456545721,
  "importations_pays_usd": 39907604829,
  "avertissements": [
   "Réseaux publiés non diffusés (O'Clery et al. 2025, Fessina et al. 2025, Karbevska et Hidalgo 2025) : la plasturgie est saisie à la main ; les autres filières utilisent un réseau automatique (BEA 2017 + commerce BACI + intitulés), à faire valider par des experts.",
@@ -456,11 +669,12 @@
    "doi": "doi:10.7910/DVN/YAVJDF",
    "url": "https://doi.org/10.7910/DVN/YAVJDF",
    "niveau": "HS4",
-   "present": true
+   "present": false
   },
   {
-   "nom": "WITS-TRAINS, droits appliqués",
+   "nom": "WITS-TRAINS, droits appliqués (requête groupée)",
    "url": "https://wits.worldbank.org",
+   "annee": 2023,
    "present": true
   },
   {

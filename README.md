@@ -2,7 +2,7 @@
 
 Outil d'aide à la décision sur la politique d'importation et d'investissement industriel de l'Algérie : un modèle de scoring configurable et une visualisation des chaînes de valeur. Il répond à trois questions : quels produits importés laisser entrer ou faciliter ; quels produits fabriquer localement, dans quel ordre et avec quel instrument ; quelles entreprises algériennes sont les mieux placées pour chacun.
 
-Treize filières : la pétrochimie et plasturgie (graphe saisi à la main et sourcé, 60 produits HS6) et douze filières à réseau automatique (céréales, lait, oléagineux et sucre, sidérurgie, aluminium et cuivre, matériaux de construction, papier, pharmacie, textile, électrique, automobile, engrais). Pays de référence : Égypte. Données publiques : BACI 2012-2024 (CEPII), Growth Lab 2024, WITS 2023, Banque mondiale, Eurostat SBS 2022 et Comext, ONS 2022, BEA 2017 (tableaux entrées-sorties détaillés), Census (HS → NAICS), ONU (HS → CPC → CITI).
+Vingt-trois filières, 1 182 produits HS6, 86 % des importations algériennes : la pétrochimie et plasturgie (graphe saisi à la main et sourcé, 60 produits HS6) et vingt-deux filières à réseau automatique (céréales, lait, oléagineux et sucre, sidérurgie, aluminium et cuivre, matériaux de construction, papier, pharmacie, textile, électrique, automobile, engrais, machines, viandes et poisson, fruits et légumes, café et boissons, chimie, savons et cosmétiques, caoutchouc, bois et meubles, électronique, instruments). Pays de référence : Égypte. Données publiques : BACI 2012-2024 (CEPII), Growth Lab 2024, WITS 2023, Banque mondiale, Eurostat SBS 2022 et Comext, ONS 2022, BEA 2017 (tableaux entrées-sorties détaillés), Census (HS → NAICS), ONU (HS → CPC → CITI).
 
 > **Réseaux automatiques.** Aucun réseau produit-produit publié n'est diffusé. Hors plasturgie, les liens intrant → produit sont construits à partir des tableaux entrées-sorties américains, du commerce mondial et des intitulés HS (méthode et validation : `docs/reseau.md`). Ils retrouvent environ 60 % des liens critiques de la plasturgie : c'est un premier jet à faire relire par des experts.
 
@@ -18,9 +18,10 @@ npm install
 Les fichiers bruts (non versionnés) vont dans `data/raw/` : BACI `BACI_HS12_V202601.zip` (CEPII) dans `data/raw/baci/`, Growth Lab `hs12_country_product_year_4.csv` dans `data/raw/growthlab/`, BEA `AllTablesIO.zip` dans `data/raw/bea/`, Census `impconcord16.xls` dans `data/raw/census/`. Les droits WITS, le taux de change et les données Eurostat sont téléchargés automatiquement. Le chargeur indique l'adresse de chaque fichier manquant.
 
 ```bash
+python3 -m pipeline.download   # sources brutes volumineuses → data/raw/
 python3 -m pipeline.run        # sources → data/out/*.json
 python3 -m pipeline.report     # data/out → docs/etape1.md
-npm run build                  # interface → dist/chaines-de-valeur-algerie.html
+npm run build                  # interface → dist/chaines-de-valeur-algerie.html (autonome) et dist/site/ (publiable)
 ```
 
 L'interface est une page autonome (données incluses) : ouvrir `dist/chaines-de-valeur-algerie.html`. Pour développer : `npm run serve`, puis `http://localhost:8765/web/`.

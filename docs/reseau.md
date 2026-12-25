@@ -57,7 +57,11 @@ La plasturgie a un graphe saisi à la main et sourcé (58 liens critiques). Le r
 
 Le signal commercial essayé en plus (les pays exportateurs d'un produit importent-ils davantage l'intrant ?) n'apportait rien : rappel de 34 %, contre 48 % pour le poids commercial seul.
 
-## 4. Limites
+## 4. Filières couvertes
+
+Vingt-deux filières automatiques (`config/filieres.yaml`), plus la plasturgie saisie à la main : 1 182 produits, 34,5 milliards de dollars d'importations par an, 86 % du total algérien. Les machines ont un seuil de cœur relevé à 10 M USD et excluent les positions traitées dans d'autres filières (moteurs, électroménager, ordinateurs, transmissions).
+
+## 5. Limites
 
 - **Technologie américaine de 2017.** Les recettes de production algériennes peuvent différer (par exemple, sidérurgie par réduction directe au gaz plutôt que hauts fourneaux).
 - **Granularité de la BEA.** 402 produits : à l'intérieur d'une branche, le choix du HS6 reste un pari, corrigé seulement en partie par les intitulés.

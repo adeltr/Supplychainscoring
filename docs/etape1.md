@@ -1,6 +1,6 @@
 # Étape 1 : filière Pétrochimie → plasturgie, Algérie
 
-Généré le 2026-11-22 par `python -m pipeline.report`. Commerce : BACI 2022-2024 (moyenne annuelle, USD courants). Pays de référence : Égypte.
+Généré le 2026-12-25 par `python -m pipeline.report`. Commerce : BACI 2022-2024 (moyenne annuelle, USD courants). Pays de référence : Égypte.
 
 - 60 produits HS6, 80 liens intrant → produit, 13 capacités, 13 entreprises.
 - Importations de la filière : 2,25 Md USD par an.
@@ -192,7 +192,7 @@ Couvert : RCA ≥ 1. Partiel : production locale attestée par une source publiq
 | 280300 | Noir de carbone | 4 | manquant · hors filière | 0,00 | 0,00 | 3,0 M | 0 k | 15 % | importations seules.   |
 | 291732 | Orthophtalates de dioctyle (plastifiant) | 4 | manquant · hors filière | 0,00 | 0,00 | 14,4 M | 0 k | 5 % | importations seules.   |
 | 320611 | Pigments à base de dioxyde de titane | 4 | manquant · hors filière | 0,00 | 0,01 | 34,4 M | 20 k | 5 % | importations seules.   |
-| 381230 | Stabilisants et antioxydants pour plastiques | 4 | manquant · hors filière | 0,00 | 0,00 | 16,7 M | 2 k | 15 % | importations seules.   |
+| 381230 | Stabilisants et antioxydants pour plastiques | 4 | manquant · hors filière | 0,00 | 0,00 | 16,7 M | 2 k |  | importations seules.   |
 | 390110 | Polyéthylène de densité < 0.94 (PEBD et PEBD linéaire) | 4 | manquant | 0,00 | 0,00 | 199,4 M | 12 k | 5 % | pas de production locale selon les sources citées. Déclaration ministérielle : pas de production nationale de résines [S4](https://maghrebemergent.news/fr/matiere-premiere-plastique-rezig-importation-pme/) |
 | 390120 | Polyéthylène haute densité (densité ≥ 0.94) | 4 | partiel | 0,01 | 0,09 | 291,2 M | 610 k | 5 % | production locale attestée par une source publique. CP2K Skikda : 34 198 t produites en 2024 (+101 % sur 2023) pour une capacité de 130 000 t/an ; l'éthylène est importé [S16](https://algerie-eco.com/2025/12/03/sonatrach-publie-son-rapport-annuel-2024/) [S19](https://www.oilmines.gov.dz/?rubrique=produits-petroliers) [S1](https://sonatrach.com/refining-petrochemicals/) |
 | 390190 | Autres polymères de l'éthylène | 4 | manquant | 0,00 | 0,03 | 52,4 M | 179 k | 5 % | importations seules.   |
@@ -201,7 +201,7 @@ Couvert : RCA ≥ 1. Partiel : production locale attestée par une source publiq
 | 390311 | Polystyrène expansible | 4 | manquant | 0,00 | 0,00 | 28,8 M | 0 k | 5 % | importations seules.   |
 | 390319 | Polystyrène (autre) | 4 | manquant | 0,00 | 0,01 | 27,8 M | 12 k | 5 % | importations seules.   |
 | 390410 | Poly(chlorure de vinyle) non mélangé | 4 | manquant | 0,00 | 0,00 | 139,7 M | 7 k | 5 % | pas de production locale selon les sources citées. Déclaration ministérielle : pas de production nationale de résines [S4](https://maghrebemergent.news/fr/matiere-premiere-plastique-rezig-importation-pme/) |
-| 390760 | Poly(éthylène téréphtalate) (PET) | 4 | partiel | 0,36 | 3,18 | 327,6 M | 15,0 M | 5 % | production locale attestée par une source publique. Production de PET recyclé (paillettes, feuilles) exportée, notamment depuis Aïn Defla ; aucune production de résine vierge trouvée [S17](https://algerie-eco.com/2024/09/28/ain-defla-516-tonnes-daluminium-et-de-polyethylene-terephtalate-exportees-en-septembre/) [S7](https://www.algerie360.com/specialisee-dans-la-fabrication-de-preformes-et-de-bouchons-en-polyethylenelentreprise-francaise-sgt-ouvre-une-deuxieme-usine-en-algerie/) |
+| 390760 | Poly(éthylène téréphtalate) (PET) | 4 | partiel | 0,36 | 3,18 | 327,6 M | 15,0 M |  | production locale attestée par une source publique. Production de PET recyclé (paillettes, feuilles) exportée, notamment depuis Aïn Defla ; aucune production de résine vierge trouvée [S17](https://algerie-eco.com/2024/09/28/ain-defla-516-tonnes-daluminium-et-de-polyethylene-terephtalate-exportees-en-septembre/) [S7](https://www.algerie360.com/specialisee-dans-la-fabrication-de-preformes-et-de-bouchons-en-polyethylenelentreprise-francaise-sgt-ouvre-une-deuxieme-usine-en-algerie/) |
 | 390910 | Résines uréiques | 4 | partiel | 0,00 | 0,00 | 18,8 M | 0 k | 5 % | production locale attestée par une source publique. Résines produites au CP1Z ; volumes non publiés [S1](https://sonatrach.com/refining-petrochemicals/) |
 | 390421 | PVC mélangé non plastifié (compounds rigides) | 5 | manquant (à vérifier) | 0,00 | 0,02 | 9,2 M | 7 k | 5 % | aucune source trouvée ; production locale plausible (transformation).   |
 | 390422 | PVC mélangé plastifié (compounds souples) | 5 | manquant (à vérifier) | 0,05 | 0,47 | 26,5 M | 229 k | 5 % | aucune source trouvée ; production locale plausible (transformation).   |
