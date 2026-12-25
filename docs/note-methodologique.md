@@ -71,6 +71,8 @@ Chaque critère est une fiche (`criteria/<id>.yaml`) : famille, définition, for
 | Effet d'entraînement | valeur | importations des produits en aval pas encore disponibles | graphe + BACI | log min-max | 3 |
 | Potentiel d'export ZLECAf | valeur | importations des autres pays africains | BACI | log min-max | 2 |
 | Emplois | valeur | emplois par million de dollars produit | Eurostat | min-max | 2 |
+| Probabilité de réussite | faisabilité | probabilité d'exporter avec avantage comparatif d'ici dix ans, selon la proximité et les intrants critiques disponibles | BACI 2012-2024, 149 pays | min-max | 4 |
+| Gain espéré en aval | valeur | hausse de probabilité des clients directs × leurs importations | modèle ci-dessus, BACI | log min-max | 3 |
 
 **DRC indicatif.** DRC = (travail en dinars / taux de change + charge du capital en dollars) / valeur ajoutée aux prix mondiaux, le tout par dollar de production.
 - *Travail* : emplois par dollar produit dans la branche européenne × coût salarial algérien (salaire net ONS × 12 × 1,5 pour les charges).
@@ -78,6 +80,8 @@ Chaque critère est une fiche (`criteria/<id>.yaml`) : famille, définition, for
 - *Valeur ajoutée aux prix mondiaux* : 1 − Σ coefficient × prix mondial de l'intrant / prix mondial du produit. Pour une matière première, ou quand un coefficient manque, on prend la part de la branche européenne.
 
 L'énergie et les intrants sont valorisés à leur prix mondial, comme le veut la méthode : le gaz cédé à prix intérieur n'abaisse pas le DRC, parce qu'il pourrait être exporté. Le taux de change ne joue que sur le travail. Aux salaires algériens, celui-ci est faible : le DRC est surtout porté par le capital et par la marge aux prix mondiaux. Il se situe entre 0,1 et 0,8 pour presque tous les maillons. Il approche 1 pour le chlorure de vinyle (0,96), dont la valeur ajoutée aux prix mondiaux n'est que de 8 %. Les paramètres se règlent dans `config/projet.yaml`.
+
+**Probabilité de réussite et gain espéré en aval.** Pour chaque couple (pays, produit) sans avantage comparatif en 2012, on observe si le pays exporte le produit avec avantage comparatif en 2022-2024. C'est le cas dans 4,7 % des 153 000 cas observés sur 149 pays. Une régression logistique relie cette issue à deux variables : la proximité du produit avec le panier d'exportation de 2012, et la part de ses intrants critiques (réseau de l'outil) que le pays produisait déjà. La lecture est bayésienne : la proximité donne la cote a priori, et chaque intrant critique déjà produit la multiplie. Quand tous les intrants critiques sont produits, la cote est multipliée par environ 2,4. Sur des pays mis de côté, le modèle distingue réussites et échecs avec une AUC de 0,75. Les intrants n'ajoutent qu'un peu de pouvoir prédictif, la proximité en portant déjà une partie. Pour l'Algérie, la probabilité est recalculée à chaque vague : un intrant lancé plus tôt la fait monter. La fiche du produit la situe parmi les probabilités qu'auraient les produits que l'Algérie fabrique déjà. Le gain espéré en aval additionne, pour chaque client direct du produit, la hausse de sa probabilité de réussite multipliée par ses importations.
 
 **Taux de protection effective.** La fiche de chaque produit donne le taux de protection effective actuel (formule de Corden), calculé avec les droits WITS et les parts des intrants dans la valeur : (t produit − Σ a × t intrant) / (1 − Σ a). Résultat notable : la structure tarifaire actuelle **pénalise** la production locale des résines. Le polypropylène (droit de 5 %) dont l'intrant, le propène, paie 15 %, a une protection effective de −22 % ; le PVC −20 %, le PET −39 %. Les polyéthylènes sont à 5 %, comme l'éthylène. À l'inverse, les demi-produits et produits finis sont protégés de 20 à 52 % (sauf les compounds de PVC, à 5 %).
 
@@ -98,7 +102,7 @@ L'énergie et les intrants sont valorisés à leur prix mondial, comme le veut l
 | Souveraineté | réduire la facture et sécuriser l'amont | importations évitées, entraînement, ressources | seuil 50 %, 3 projets par vague |
 | Montée en gamme | produits complexes et exportables | complexité, gain d'opportunité, export ZLECAf | seuil 50 %, 3 projets par vague |
 
-Toute modification fait passer en scénario « personnalisé » ; revenir aux valeurs du préréglage lui rend son nom.
+Tous les produits importés de chaque filière sont scorés ; un filtre de l'interface choisit combien en afficher (30, 60, 100, 200 ou tous), classés par score ou par importations, sans changer le calcul. Toute modification fait passer en scénario « personnalisé » ; revenir aux valeurs du préréglage lui rend son nom.
 
 **Contraintes.** Ce sont des filtres, distincts du score. Elles portent sur :
 - le taux de change du DRC ;

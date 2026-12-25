@@ -204,8 +204,9 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     sources["BACI"] = {"id": "BACI", "titre": "BACI (CEPII), HS 2012, V202601",
                        "url": "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37",
                        "date": "2026-01", "nature": "base de données"}
+    by_hs6 = {n["hs6"]: n for n in gnodes}
     for f in graph["filieres"]:
-        fn = pd.DataFrame({"hs6": f["noeuds"], "stage": [next(n for n in gnodes if n["hs6"] == k)["etapes"][f["id"]] for k in f["noeuds"]]})
+        fn = pd.DataFrame({"hs6": f["noeuds"], "stage": [by_hs6[k]["etapes"][f["id"]] for k in f["noeuds"]]})
         fe = gedges[gedges["filiere"] == f["id"]]
         errs = [x for x in check_graph(fn, fe) if not x.startswith("nœud isolé") or f["source"] == "manuel"]
         if errs:
@@ -237,6 +238,12 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
     y0, y1 = cfg.get("annees_series", [years[0], years[-1]])
     tariff_of = {k: (t or {}).get("taux_pct") for k, t in tarifs.items()}
 
+    # index par produit, construits une fois (au lieu d'un balayage par produit)
+    imp_bi_by_k = {k: g.droplevel(0) for k, g in imp_bi.groupby(level=0)}
+    exp_by_k = {k: g.droplevel("k") for k, g in exp_c.groupby(level="k")}
+    rca_by_k = {k: g.droplevel("k") for k, g in r_all.groupby(level="k")}
+    afr_imp_by_k = imp_c[imp_c.index.get_level_values("country").isin(afr - {me})].groupby(level="k").sum().to_dict()
+    series_by_k = {k: g.set_index("t") for k, g in series.groupby("k")} if series is not None else {}
     out_nodes = []
     for gn in gnodes:
         k = gn["hs6"]
@@ -252,14 +259,14 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
         status, verif, regle = status_rule(rca, exports, imports,
                                            None if man is None else man["production_locale"],
                                            int(n.stage) if k in pilot_set else 0, cfg["seuils"])
-        by = imp_bi[k].sort_values(ascending=False) if k in imp_bi.index.get_level_values(0) else pd.Series(dtype=float)
+        by = imp_bi_by_k[k].sort_values(ascending=False) if k in imp_bi_by_k else pd.Series(dtype=float)
         tot = float(by.sum())
         # échelle : médiane des exportations des pays exportateurs avec avantage comparatif
-        xk = exp_c.xs(k, level="k") if k in exp_c.index.get_level_values("k") else pd.Series(dtype=float)
-        rk = r_all.xs(k, level="k") if k in r_all.index.get_level_values("k") else pd.Series(dtype=float)
+        xk = exp_by_k.get(k, pd.Series(dtype=float))
+        rk = rca_by_k.get(k, pd.Series(dtype=float))
         big = xk[(xk >= 10e6) & (rk.reindex(xk.index).fillna(0) >= 1)]
         eme = imports / float(big.median()) if len(big) and imports > 0 else None
-        afr_imp = float(sum(get(imp_c, c, k) for c in afr if c != me))
+        afr_imp = float(afr_imp_by_k.get(k, 0.0))
         g = gl.loc[k[:4]] if k[:4] in gl.index else None
         h = cx.loc[k] if cx is not None and k in cx.index else None
         t = tarifs.get(k)
@@ -269,7 +276,7 @@ def build_all(cfg: dict, trade: dict, ctry: pd.DataFrame, gl: pd.DataFrame,
         tpe = enrich.effective_protection(None if t is None else t["taux_pct"], va_in, tariff_of)
         drc_off = enrich.drc(cs.get("travail_dzd_par_usd"), cs.get("capital_usd_par_usd"), va, rate)
         if series is not None:
-            sk = series[series["k"] == k].set_index("t")
+            sk = series_by_k.get(k, pd.DataFrame(columns=["imports", "exports"]))
             imp_s = {int(y): round(float(v)) for y, v in sk["imports"].items()}
             exp_s = {int(y): round(float(v)) for y, v in sk["exports"].items()}
         else:

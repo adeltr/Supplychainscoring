@@ -165,3 +165,23 @@ test('capacités non recensées : donnée manquante, et non 100', async () => {
   assert.equal(s.get('A').score, null);
   assert.equal(s.get('B').contributions[0].raw, 100);   // recensé, aucune capacité requise
 });
+
+test('probabilité de réussite et gain espéré en aval', async () => {
+  const { probability, percentileLocal } = await import('../bayes.js');
+  const coef = { constante: -3, proximite: 5, part_intrants: 1, a_des_intrants: 0 };
+  const criteria = [
+    { id: 'f_probabilite', type: 'calcule', famille: 'faisabilite', normalisation: { methode: 'minmax' }, sens: 'plus_haut_plus_favorable', poids_defaut: 3, actif_par_defaut: true },
+    { id: 'v_gain_aval', type: 'calcule', famille: 'valeur', normalisation: { methode: 'logminmax' }, sens: 'plus_haut_plus_favorable', poids_defaut: 3, actif_par_defaut: true },
+  ];
+  const a = node('A', 'manquant', { criteria: { f_proximite: 0.2 } });
+  const b = node('B', 'manquant', { stage: 2, imports: 1000, criteria: { f_proximite: 0.2 } });
+  const m = await createModel({ nodes: [a, b], edges: [edge('A', 'B')], capacities: [], criteria, firms: [],
+    meta: meta({ bayes: { coefficients: coef, taux_de_base: 0.05, p_produits_locaux: [0.01, 0.05, 0.2, 0.5] } }) });
+  const pB = (dispo) => scoreAll(m, scenario(m), dispo).get('B').contributions.find((c) => c.id === 'f_probabilite').raw;
+  const sans = 100 * probability(coef, 0.2, 0, true), avec = 100 * probability(coef, 0.2, 1, true);
+  approx(pB(new Set()), sans);
+  approx(pB(new Set(['A'])), avec);                         // l'intrant disponible augmente la probabilité
+  const gA = scoreAll(m, scenario(m), new Set()).get('A').contributions.find((c) => c.id === 'v_gain_aval').raw;
+  approx(gA, (avec - sans) / 100 * 1000);                     // hausse de probabilité × importations de B
+  assert.equal(percentileLocal(m, 0.1), 0.5);                // plus probable que la moitié des produits locaux
+});

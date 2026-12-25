@@ -36,6 +36,19 @@ const data = Object.fromEntries(await Promise.all(names.map(async (n) => [n, JSO
 const prune = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
 data.meta.source_liens_auto = data.edges.find((e) => e.origine === 'auto')?.source ?? null;
 data.edges = data.edges.map((e) => prune(e.origine === 'auto' ? { ...e, source: undefined, source_verifiee_en_ligne: undefined } : e));
+// Sources des valeurs de critères : la plus fréquente par critère est rappelée une fois dans meta.
+const commun = {};
+for (const n of data.nodes) for (const [id, v] of Object.entries(n.criteria)) {
+  const k = JSON.stringify([v.source ?? null, v.year ?? null]);
+  ((commun[id] ??= {})[k] = (commun[id][k] ?? 0) + 1);
+}
+data.meta.sources_criteres = Object.fromEntries(Object.entries(commun).map(([id, c]) => [id, JSON.parse(Object.entries(c).sort((a, b) => b[1] - a[1])[0][0])]));
+const arrondi = (x) => (typeof x === 'number' && !Number.isInteger(x) ? Math.round(x * 1e5) / 1e5 : x);
+for (const n of data.nodes) for (const [id, v] of Object.entries(n.criteria)) {
+  const [src, yr] = data.meta.sources_criteres[id];
+  if ((v.source ?? null) === src && (v.year ?? null) === yr) { delete v.source; delete v.year; }
+  if (v.raw != null) v.raw = arrondi(v.raw);
+}
 const out = await build({ entryPoints: [new URL('web/app.js', root).pathname], bundle: true, format: 'iife',
   minify: true, write: false, target: 'es2020' });
 const js = out.outputFiles[0].text.replaceAll('</script', '<\\/script');

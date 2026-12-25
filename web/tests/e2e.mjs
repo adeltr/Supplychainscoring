@@ -134,7 +134,14 @@ if (nf > 1) {
   await page.click(`[data-filiere="${auto.id}"]`);
   await page.waitForSelector('g.node');
   const attendus = data.nodes.filter((n) => n.filieres.includes(auto.id)).length;
-  assert.equal(await page.locator('g.node').count(), attendus, 'nœuds de la filière automatique');
+  assert.equal(await page.locator('g.node').count(), Math.min(60, attendus), 'filtre : 60 produits affichés par défaut');
+  if (attendus > 30) {
+    await page.selectOption('#nbAff', '30');
+    assert.equal(await page.locator('g.node').count(), 30, 'filtre : 30 produits');
+    await page.selectOption('#nbAff', 'tous');
+    assert.equal(await page.locator('g.node').count(), attendus, 'filtre : tous les produits');
+    await page.selectOption('#nbAff', '30');
+  }
   assert.match(await page.locator('#banner').innerText(), /Réseau automatique/);
   await shot('12-filiere-automatique');
   await page.selectOption('#filiere', 'plasturgie');

@@ -1,0 +1,26 @@
+id: f_probabilite
+famille: faisabilite
+libelle: Probabilité de réussite
+definition: >
+  Probabilité qu'un pays qui ne produit pas ce bien parvienne à l'exporter avec
+  avantage comparatif dans les dix ans, estimée sur l'expérience de 149 pays.
+  La proximité avec ce que le pays fait déjà donne la probabilité a priori ;
+  chaque intrant critique déjà produit localement l'augmente. Lancer un
+  intrant dans une vague antérieure l'augmente aussi.
+formule: "logit P = a + b × proximité + c × part des intrants critiques disponibles + d × [le produit a des intrants critiques] ; a, b, c, d estimés par régression logistique sur les couples (pays, produit) sans avantage comparatif en 2012, issue : RCA ≥ 1 en 2022-2024"
+source: {nom: "BACI (CEPII) 2012 et 2022-2024, réseau intrant → produit de l'outil ; estimation dans pipeline/build/bayes.py", url: "https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37", licence: "Etalab 2.0", millesime: "2012-2024"}
+type: calcule
+depend_de: [f_proximite, aretes, etat_de_la_chaine, coefficients_du_modele]
+normalisation: {methode: minmax}
+sens: plus_haut_plus_favorable
+poids_defaut: 4
+actif_par_defaut: true
+limites: >
+  Modèle estimé sur des exportations : une production réussie mais vendue
+  seulement sur le marché intérieur compte comme un échec. Les liens intrant →
+  produit des filières automatiques sont eux-mêmes estimés. Le pouvoir
+  prédictif est correct sans être élevé (AUC d'environ 0,75 sur des pays mis de
+  côté) ; les intrants ajoutent peu à la prédiction mais leur effet est net
+  (cote multipliée par environ 2,4 quand tous sont produits). Très corrélé à la
+  proximité des savoir-faire : leur donner à tous deux un poids élevé compte
+  la proximité deux fois.

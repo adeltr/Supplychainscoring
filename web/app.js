@@ -18,7 +18,7 @@ const QUAL = { real: 'réel', estimated: 'estimé', demo: 'démo', missing: 'non
 const RAISON = { exclu: 'exclu', partiel: 'partiel non inclus', non_planifie: 'non planifié', hors_filiere: 'intrant importé hors filière' };
 const MOTIF = { drc: 'DRC ≥ 1', partiel: 'déjà produit en partie, non inclus', juridique: 'exposition à l\'Accord d\'association UE' };
 
-const S = { settingsOpen: window.innerWidth > 900, view: 'chaine', lens: 'score', critLens: null, selected: null, isolate: false,
+const S = { nbAff: 60, triAff: 'score', settingsOpen: window.innerWidth > 900, view: 'chaine', lens: 'score', critLens: null, selected: null, isolate: false,
   cmpA: 'equilibree', cmpB: 'souverainete', mc: null, mcStale: false,
   mcOpts: { tirages: 300, amplitude: 0.5, topN: 10, seed: 1 } };
 
@@ -68,11 +68,42 @@ const qtag = (q) => (q === 'real' ? '' : `<span class="tag ${q}">${QUAL[q]}</spa
 const stTag = (n) => `<span class="tag st"><span class="dot" style="background:var(--st-${n.status})"></span>${STATUTS[n.status]}</span>${n.a_verifier ? ' <span class="tag verif">à vérifier</span>' : ''}`;
 const nodeBtn = (id) => `<button class="linkish" data-node="${id}" title="${esc(label(id))}">${esc(short(label(id), 90))}</button>`;
 
+// ---------- Filtre d'affichage : le score porte sur tous les produits ----------
+// Rang de chaque produit selon le tri choisi (score du jour ou importations).
+function rankedIds() {
+  const ids = [...S.model.nodes.keys()];
+  const sc = (id) => S.seq.today.get(id).score ?? -1, im = (id) => node(id).imports_usd.raw ?? 0;
+  return S.triAff === 'importations' ? ids.sort((a, b) => im(b) - im(a) || sc(b) - sc(a))
+    : ids.sort((a, b) => sc(b) - sc(a) || im(b) - im(a));
+}
+// Produits affichés : les N premiers, plus le produit sélectionné, son amont et son aval.
+function shownIds() {
+  const all = rankedIds();
+  const set = new Set(S.nbAff === 'tous' ? all : all.slice(0, S.nbAff));
+  if (S.selected && S.model.nodes.has(S.selected)) {
+    set.add(S.selected);
+    for (const x of S.model.ancestors.get(S.selected)) set.add(x);
+    for (const x of S.model.descendants.get(S.selected)) set.add(x);
+  }
+  return set;
+}
+function ensureLayout() {
+  const key = [S.filiere, S.nbAff, S.triAff, S.selected, S.scenario && JSON.stringify(S.scenario.criteres)].join('|');
+  if (S.layoutKey !== key) { S.shown = shownIds(); S.layout = layout(S.model, S.shown); S.layoutKey = key; }
+}
+const filtreHtml = () => {
+  const n = S.model.nodes.size, opts = [30, 60, 100, 200, 'tous'].filter((v) => v === 'tous' || v < n);
+  const cur = S.nbAff === 'tous' || S.nbAff >= n ? 'tous' : S.nbAff;
+  return `<label class="row small">Produits affichés <select id="nbAff" class="btn">${opts.map((v) => `<option value="${v}" ${String(cur) === String(v) ? 'selected' : ''}>${v === 'tous' ? `tous (${n})` : v}</option>`).join('')}</select></label>
+    <label class="row small">classés par <select id="triAff" class="btn"><option value="score" ${S.triAff === 'score' ? 'selected' : ''}>score</option><option value="importations" ${S.triAff === 'importations' ? 'selected' : ''}>importations</option></select></label>
+    <span class="muted small">${S.shown ? S.shown.size : n} sur ${n} affichés ; score et feuille de route portent sur tous.</span>`;
+};
+
 // ---------- Graphe : disposition calculée une fois ----------
 const NW = 184, NH = 36, GY = 8, GX = 64, PADX = 8, PADY = 30;
-function layout(model) {
+function layout(model, only = null) {
   const cols = new Map();
-  for (const n of model.nodes.values()) (cols.get(n.stage) ?? cols.set(n.stage, []).get(n.stage)).push(n.hs6);
+  for (const n of model.nodes.values()) if (!only || only.has(n.hs6)) (cols.get(n.stage) ?? cols.set(n.stage, []).get(n.stage)).push(n.hs6);
   const pos = new Map();
   const stages = [...cols.keys()].sort((a, b) => a - b);
   for (const s of stages) {
@@ -84,7 +115,7 @@ function layout(model) {
     ids.sort((a, b) => bary(a) - bary(b) || (a < b ? -1 : 1));
     ids.forEach((id, i) => pos.set(id, { x: PADX + (s - 1) * (NW + GX), y: PADY + i * (NH + GY) }));
   }
-  const maxRows = Math.max(...[...cols.values()].map((c) => c.length));
+  const maxRows = Math.max(1, ...[...cols.values()].map((c) => c.length));
   return { pos, stages, w: PADX * 2 + stages.length * NW + (stages.length - 1) * GX, h: PADY + maxRows * (NH + GY) + 4,
     stageLabels: stages.map((s) => model.nodes.get(cols.get(s)[0]).stage_label) };
 }
@@ -123,6 +154,7 @@ function graphSvg() {
   let edges = '';
   for (const [to, list] of S.model.parents) for (const e of list) {
     const a = pos.get(e.from), b = pos.get(to);
+    if (!a || !b) continue;   // extrémité hors de l'affichage
     const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
     const cls = sel && inUp(e.from) && inUp(to) ? 'up' : sel && inDown(e.from) && inDown(to) ? 'down' : sel && S.isolate ? 'dim' : '';
     edges += `<path class="edge ${e.kind === 'secondaire' ? 'sec' : ''} ${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
@@ -261,6 +293,7 @@ function sheetHtml(id) {
     <section><h3>Statut : la preuve</h3><p>${esc(ev.regle)}. RCA ${fmt(ev.rca, 2)}${ev.rca_hors_27 != null ? ` (hors hydrocarbures : ${fmt(ev.rca_hors_27, 2)})` : ''} ; ${esc(S.model.meta.pays_reference)} : ${fmt(ev.rca_reference, 2)}. Exportations ${usd(ev.exports_usd)}.</p>
       ${ev.note ? `<p class="muted">${esc(ev.note)} ${ev.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a>`).join(' ')}</p>` : ''}
       ${n.fournisseurs.length ? `<p class="muted">Fournisseurs : ${n.fournisseurs.map((f) => `${esc(f.pays)} ${pct(f.part)}`).join(', ')}. Part de l'UE : ${pct(n.juridique.part_ue.raw)}.</p>` : ''}</section>
+    ${probaHtml(launch, p)}
     ${why}
     <section><h3>Contribution de chaque critère ${p ? '(au lancement)' : ''}</h3><div class="bars">${contribs}</div></section>
     <section><h3>Ce qu'il faut avant : intrants</h3><ul class="plain">${inputs}</ul></section>
@@ -289,6 +322,25 @@ function sparkline(n) {
     ${bars}${lab}</svg></div><p class="muted small">BACI, données miroir, dollars courants.</p></section>`;
 }
 
+// Probabilité de réussite (modèle calibré sur 149 pays) et gain espéré en aval.
+function probaHtml(det, planned) {
+  const c = det.contributions.find((x) => x.id === 'f_probabilite');
+  const g = det.contributions.find((x) => x.id === 'v_gain_aval');
+  const d = c?.detail;
+  if (!d) return '';
+  const b = S.data.meta.bayes ?? {};
+  const pc = (x) => (x == null ? 'n.d.' : `${fmt(100 * x, 1)} %`);
+  const rel = d.taux_de_base ? ` soit ${fmt(d.probabilite / d.taux_de_base, 1)} fois le taux moyen (${pc(d.taux_de_base)})` : '';
+  const aval = (g?.detail?.aval ?? []).filter((x) => x.gain_usd > 0).slice(0, 3)
+    .map((x) => `${esc(short(label(x.hs6), 50))} : +${fmt(100 * x.hausse_probabilite, 1)} point${x.hausse_probabilite >= 0.02 ? 's' : ''}`).join(' ; ');
+  return `<section><h3>Probabilité de réussite ${planned ? '(au lancement)' : ''}</h3>
+    <p><strong>${pc(d.probabilite)}</strong> de parvenir à exporter ce produit avec avantage comparatif d'ici dix ans${rel}. ${qtag('estimated')}</p>
+    <p class="muted">Sans aucun intrant critique local : ${pc(d.a_priori)} ; avec tous (${d.intrants_disponibles} sur ${d.intrants} disponibles aujourd'hui) : ${pc(d.si_tous_intrants)}.
+      ${d.percentile_produits_locaux != null ? `Plus probable que ${pct(d.percentile_produits_locaux)} des produits que l'Algérie fabrique déjà.` : ''}</p>
+    ${aval ? `<p class="muted">Ce qu'il rend plus probable en aval : ${aval}. Gain espéré : ${usd(g.raw)} d'importations par an.</p>` : ''}
+    <p class="muted small">Modèle estimé sur ${fmt(b.pays)} pays et ${fmt(b.observations)} cas (2012 → 2022-2024) ; pouvoir prédictif AUC ${fmt(b.auc_validation, 2)} sur des pays mis de côté.</p></section>`;
+}
+
 // Économie du maillon : valeur ajoutée aux prix mondiaux, DRC et ses composantes, branche de référence.
 function economics(n, drc) {
   const va = n.valeur_ajoutee, d = n.drc_inputs, m = S.model.meta;
@@ -305,12 +357,14 @@ function economics(n, drc) {
 
 // ---------- Vues ----------
 function viewChaine() {
+  ensureLayout();
   const lens = [['score', 'Score'], ['feuille', 'Feuille de route'], ['statut', 'Statut actuel'], ['critere', 'Un critère'], ...(S.mc ? [['robustesse', 'Robustesse']] : [])];
   const cs = S.model.criteria.map((c) => `<option value="${c.id}" ${S.critLens === c.id ? 'selected' : ''}>${esc(c.libelle)}</option>`).join('');
   return `<div class="panel stack">
     <div class="row"><div class="seg" role="group" aria-label="Lentille">${lens.map(([v, t]) => `<button data-lens="${v}" aria-pressed="${S.lens === v}">${t}</button>`).join('')}</div>
       ${S.lens === 'critere' ? `<select id="critLens" class="btn" aria-label="Critère affiché">${cs}</select>` : ''}
       ${S.selected ? `<label class="row"><input type="checkbox" id="isolate" ${S.isolate ? 'checked' : ''}> Isoler ce chemin</label><button class="btn" id="unselect">Désélectionner</button>` : '<span class="muted small">Cliquez un produit pour voir ce qu\'il faut avant et ce qu\'il débloque.</span>'}</div>
+    <div class="row">${filtreHtml()}</div>
     ${legend()}<div class="graph scroll-x">${graphSvg()}</div></div>
     ${S.selected ? sheetHtml(S.selected) : ''}`;
 }
@@ -325,17 +379,21 @@ function viewFeuille() {
     return `<span class="mv ${x.ecart > 0 ? 'up' : 'down'}">${x.ecart > 0 ? '▲' : '▼'} ${Math.abs(x.ecart)}${w}</span>`;
   };
   let cum = 0;
+  const lim = S.nbAff === 'tous' ? Infinity : S.nbAff;
+  const cache = seq.ordre.length > lim ? `<p class="muted small">${seq.ordre.length - lim} projets suivants non affichés (filtre « produits affichés »). La CSV copiée contient toute la feuille de route.</p>` : '';
   const waves = seq.vagues.map((v, i) => {
     cum += seq.imports_vises_par_vague[i];
+    v = v.filter((p) => p.rang <= lim);
+    if (!v.length) return '';
     return `<div class="wave"><header><h3>Vague ${i + 1}</h3><p class="small muted num">${v.length} projet${v.length > 1 ? 's' : ''} · ${usd(seq.imports_vises_par_vague[i])} visés · cumul ${usd(cum)}</p></header>
       ${v.map((p) => `<button class="card" data-node="${p.hs6}"><span class="t">${p.rang}. ${esc(label(p.hs6))}</span>
         <span class="m"><span class="num">score ${fmt(p.score_lancement)}</span><span class="num">${usd(node(p.hs6).imports_usd.raw)}</span>${move(p.hs6)}</span>
         <span class="m">${p.intrants_importes_au_lancement.length ? `<span class="tag">intrants à importer : ${p.intrants_importes_au_lancement.length}</span>` : ''}${p.detail.qualite.demo ? qtag('demo') : ''}${p.drc_inconnu ? '<span class="tag missing">DRC inconnu</span>' : ''}${node(p.hs6).a_verifier ? '<span class="tag verif">statut à vérifier</span>' : ''}</span></button>`).join('')}</div>`;
   }).join('');
   const blocked = seq.bloques.length ? `<div class="wave blocked"><header><h3>Bloqués</h3><p class="small muted">${seq.bloques.length} maillon${seq.bloques.length > 1 ? 's' : ''}</p></header>
-    ${seq.bloques.map((b) => `<button class="card" data-node="${b.hs6}"><span class="t">${esc(label(b.hs6))}</span>${b.bloque_par.map((x) => `<span class="m">par ${esc(label(x.hs6))} <span class="tag">${RAISON[x.raison]}</span></span>`).join('')}</button>`).join('')}</div>` : '';
+    ${seq.bloques.slice(0, lim).map((b) => `<button class="card" data-node="${b.hs6}"><span class="t">${esc(label(b.hs6))}</span>${b.bloque_par.map((x) => `<span class="m">par ${esc(label(x.hs6))} <span class="tag">${RAISON[x.raison]}</span></span>`).join('')}</button>`).join('')}</div>` : '';
   const excl = seq.exclus.length ? `<div class="wave blocked"><header><h3>Exclus</h3><p class="small muted">${seq.exclus.length} maillon${seq.exclus.length > 1 ? 's' : ''}</p></header>
-    ${seq.exclus.map((x) => `<button class="card" data-node="${x.hs6}"><span class="t">${esc(label(x.hs6))}</span><span class="m">${MOTIF[x.motif]}${x.drc != null ? ` (${fmt(x.drc, 2)})` : ''}</span></button>`).join('')}</div>` : '';
+    ${seq.exclus.slice(0, lim).map((x) => `<button class="card" data-node="${x.hs6}"><span class="t">${esc(label(x.hs6))}</span><span class="m">${MOTIF[x.motif]}${x.drc != null ? ` (${fmt(x.drc, 2)})` : ''}</span></button>`).join('')}</div>` : '';
   const sortis = [...d.values()].filter((x) => x.mouvement === 'sort');
   const pol = E.importPolicy(S.model, seq);
   const polRows = pol.sort((a, b) => (a.avis < b.avis ? -1 : a.avis > b.avis ? 1 : (node(b.hs6).imports_usd.raw ?? 0) - (node(a.hs6).imports_usd.raw ?? 0)))
@@ -344,6 +402,7 @@ function viewFeuille() {
       <button class="btn" id="copy-csv">Copier la feuille de route (CSV)</button><button class="btn" id="copy-json">Copier le scénario (JSON)</button></div>
     ${S.prevSeq ? `<p class="muted small">Les flèches montrent la variation de rang depuis le dernier changement de réglage.${sortis.length ? ' Sortis de la feuille de route : ' + sortis.map((x) => esc(label(x.hs6))).join(', ') + '.' : ''}</p>` : ''}
     <textarea id="copy-out" hidden rows="6" style="width:100%" aria-label="Texte à copier"></textarea>
+    <div class="row">${filtreHtml()}</div>${cache}
     <div class="scroll-x"><div class="waves">${waves}${blocked}${excl}</div></div></div>
     <div class="panel stack"><h2>Que faire des importations</h2><p class="muted">Produits sans production locale planifiée, ou intrants nécessaires à un maillon lancé avant eux. Aucune restriction n'est proposée ici.</p>
     <div class="scroll-x"><table><thead><tr><th>Produit</th><th>Avis</th><th class="n">Importations</th><th class="n">Droit actuel</th><th>Raison</th></tr></thead><tbody>${polRows}</tbody></table></div></div>
@@ -503,6 +562,8 @@ function bind() {
   });
   document.addEventListener('change', (e) => {
     const t = e.target, d = t.dataset;
+    if (t.id === 'nbAff') { S.nbAff = t.value === 'tous' ? 'tous' : +t.value; return render(); }
+    if (t.id === 'triAff') { S.triAff = t.value; return render(); }
     if (t.id === 'filiere') { setFiliere(t.value); if (S.view === 'ensemble') { S.view = 'chaine'; history.replaceState(null, '', '#chaine'); } return render(); }
     if (t.id === 'preset') return change((s) => { const p = s.params; Object.assign(s, E.fromPreset(S.model, t.value)); s.params = p; });
     if (d.critW) return change((s) => { s.criteres[d.critW].poids = +t.value; });
@@ -540,7 +601,7 @@ function modelFor(fid) {
 function setFiliere(fid) {
   S.filiere = fid;
   S.model = modelFor(fid);
-  S.layout = layout(S.model);
+  S.layoutKey = null;
   S.selected = null; S.isolate = false; S.mc = null; S.prevSeq = null;
   recompute();
 }
@@ -568,6 +629,8 @@ async function start() {
   if (!data.meta.filieres) data.meta.filieres = [{ id: 'plasturgie', nom: data.meta.filiere, source: 'manuel', etapes_libelles: {} }];
   for (const n of data.nodes) { n.filieres ??= ['plasturgie']; n.etapes ??= { plasturgie: n.stage }; n.frontiere ??= { plasturgie: n.frontier }; }
   for (const e of data.edges) { e.filieres ??= ['plasturgie']; e.source ??= data.meta.source_liens_auto; }
+  const sc = data.meta.sources_criteres ?? {};
+  for (const n of data.nodes) for (const [id, v] of Object.entries(n.criteria)) { if (!('source' in v) && sc[id]) { v.source = sc[id][0]; v.year = sc[id][1]; } }
   S.model = modelFor('plasturgie');
   S.scenario = E.fromPreset(S.model, 'equilibree');
   setFiliere('plasturgie');

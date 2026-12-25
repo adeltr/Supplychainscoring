@@ -13,7 +13,7 @@ import pandas as pd
 import yaml
 
 from pipeline.build import assemble
-from pipeline.build import complexity, enrich, filieres, network
+from pipeline.build import bayes, complexity, enrich, filieres, network
 from pipeline.sources import baci, bea, eurostat, growthlab, nomenclatures, wits, worldbank
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,6 +88,25 @@ def main() -> None:
     print("étape : droits WITS et assemblage", flush=True)
     outputs = assemble.build_all(cfg, trade, ctry, gl, wits.load(codes),
                                  worldbank.official_rate(cfg["pays"]["iso3"]), baci.rca, extra, graph)
+    # probabilité de réussite : calibrée sur les pays (2012 → 2022-2024)
+    print("étape : modèle de probabilité", flush=True)
+    crit = {}
+    for e in outputs["edges"]:
+        if e["kind"] == "critique":
+            crit.setdefault(e["to"], []).append(e["from"])
+    mb = bayes.binary_rca(baci.load([2012], cfg["pays"]["baci"])["exports"])
+    ma = bayes.binary_rca(trade["exports"])
+    cal = bayes.calibrate(mb, ma, crit, codes)
+    # référence : probabilités qu'auraient les produits que l'Algérie produit déjà
+    statuses = {n["hs6"]: n["status"] for n in outputs["nodes"]}
+    def p_now(n):
+        ins = crit.get(n["hs6"], [])
+        share = sum(statuses.get(q) == "couvert" for q in ins) / len(ins) if ins else 0.0
+        return bayes.probability(cal["coefficients"], n["criteria"]["f_proximite"]["raw"], share, bool(ins))
+    locaux = sorted(round(float(p), 5) for n in outputs["nodes"] if n["status"] in ("couvert", "partiel")
+                    and (p := p_now(n)) is not None)
+    outputs["meta"]["bayes"] = {**cal, "p_produits_locaux": locaux,
+        "methode": "Régression logistique sur 149 pays : P(RCA ≥ 1 en 2022-2024 | RCA < 1 en 2012), selon la proximité et la part des intrants critiques produits en 2012."}
     # validation du réseau automatique sur la filière saisie à la main
     pilot = pd.read_csv(ROOT / "data" / "manual" / "nodes.csv", dtype=str)
     pe = pd.read_csv(ROOT / "data" / "manual" / "edges.csv", dtype=str)

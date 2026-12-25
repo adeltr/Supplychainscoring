@@ -1,0 +1,21 @@
+id: v_gain_aval
+famille: valeur
+libelle: Gain espéré en aval
+definition: >
+  Ce que la production locale de ce bien rapporte aux produits qui en
+  dépendent : la hausse de leur probabilité de réussite, multipliée par leurs
+  importations. Un intrant critique de produits très importés obtient un gain
+  élevé ; un intrant secondaire ou sans client local n'en a pas.
+formule: "Σ sur les produits c qui utilisent ce bien comme intrant critique et ne sont pas encore disponibles : [P(c | ce bien disponible) − P(c | sans lui)] × importations de c"
+source: {nom: "Modèle de probabilité de réussite (voir f_probabilite) et BACI", url: null, licence: null, millesime: "2012-2024"}
+type: calcule
+depend_de: [aretes, etat_de_la_chaine, coefficients_du_modele, importations]
+normalisation: {methode: logminmax}
+sens: plus_haut_plus_favorable
+poids_defaut: 3
+actif_par_defaut: true
+limites: >
+  Ne regarde que les clients directs du produit, et seulement leurs intrants
+  critiques. Hérite des limites du modèle de probabilité et du réseau intrant →
+  produit. Recoupe en partie l'effet d'entraînement : garder les deux à poids
+  élevé compte deux fois la position en amont.

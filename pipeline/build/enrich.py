@@ -23,10 +23,21 @@ def _num(v) -> float | None:
         return None
 
 
+_INDEX: dict[int, tuple[pd.DataFrame, dict]] = {}
+
+
 def critical_inputs(edges: pd.DataFrame, k: str) -> list[tuple[str, float | None, float | None]]:
-    """(intrant, coefficient en tonnes, part dans la valeur) des liens critiques vers k."""
-    e = edges[(edges["to"] == k) & (edges["kind"] == "critique")]
-    return [(r["from"], _num(r.get("coef_t_par_t")), _num(r.get("part_valeur"))) for _, r in e.iterrows()]
+    """(intrant, coefficient en tonnes, part dans la valeur) des liens critiques vers k.
+
+    L'index des liens critiques est construit une fois par table (appels répétés)."""
+    cached = _INDEX.get(id(edges))
+    if cached is None or cached[0] is not edges:
+        idx: dict[str, list] = {}
+        crit = edges[edges["kind"] == "critique"]
+        for r in crit.to_dict("records"):
+            idx.setdefault(r["to"], []).append((r["from"], _num(r.get("coef_t_par_t")), _num(r.get("part_valeur"))))
+        _INDEX[id(edges)] = cached = (edges, idx)
+    return list(cached[1].get(k, []))
 
 
 def va_share(k: str, edges: pd.DataFrame, uv: dict[str, float], fallback: float | None) -> tuple[float | None, str, list]:
