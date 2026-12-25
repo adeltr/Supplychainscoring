@@ -1,7 +1,9 @@
 """WITS-TRAINS (Banque mondiale) : droit de douane appliqué par l'Algérie, par HS6.
 
-API : https://wits.worldbank.org/API/V1/SDMX/V21/ . Une requête par produit,
-résultat mis en cache dans data/raw/wits/tarifs.json.
+Une requête groupée (tous les produits, une année) remplace les requêtes par
+produit, devenues trop lentes (environ 35 s chacune en décembre 2026). Les
+codes sont ceux que l'Algérie déclare pour l'année (HS 2022 en 2023) ; un code
+HS 2012 qui n'y figure plus reste sans droit (valeur manquante).
 """
 from __future__ import annotations
 
@@ -10,42 +12,45 @@ import urllib.request
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parents[2] / "data" / "raw" / "wits"
-CACHE = RAW / "tarifs.json"
-BASE = ("https://wits.worldbank.org/API/V1/SDMX/V21/datasource/TRN/reporter/{rep}"
-        "/partner/000/product/{hs6}/year/ALL/datatype/reported?format=JSON")
+YEAR = 2023
+BULK = ("https://wits.worldbank.org/API/V1/SDMX/V21/datasource/TRN/reporter/{rep}"
+        "/partner/000/product/all/year/{year}/datatype/reported?format=JSON")
 
 
-def _fetch(hs6: str, reporter: str) -> dict | None:
-    try:
-        req = urllib.request.Request(BASE.format(rep=reporter, hs6=hs6),
-                                     headers={"User-Agent": "trade-data-pipeline/0.1"})
-        with urllib.request.urlopen(req, timeout=40) as r:
-            d = json.load(r)
-    except Exception as exc:  # réseau ou produit absent : valeur manquante, jamais de défaut
-        return {"erreur": str(exc)[:120]}
-    try:
-        years = [v["id"] for v in d["structure"]["dimensions"]["observation"][0]["values"]]
-        obs = next(iter(d["dataSets"][0]["series"].values()))["observations"]
-        last = max(obs, key=lambda k: int(years[int(k)]))
-        return {"taux_pct": obs[last][0], "annee": int(years[int(last)])}
-    except Exception:
-        return None
-
-
-def load(codes: list[str], reporter: str = "012") -> dict[str, dict | None]:
-    """Droit moyen simple (%) de la dernière année disponible, par HS6."""
+def _bulk(reporter: str, year: int) -> dict[str, float]:
     RAW.mkdir(parents=True, exist_ok=True)
-    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    todo = [c for c in codes if c not in cache or (cache[c] or {}).get("erreur")]
-    for n, c in enumerate(todo, 1):
-        cache[c] = _fetch(c, reporter)
-        if n % 50 == 0:   # sauvegarde progressive : une interruption ne perd pas tout
-            CACHE.write_text(json.dumps(cache, indent=1))
-            print(f"WITS : {n} / {len(todo)}", flush=True)
-    CACHE.write_text(json.dumps(cache, indent=1))
-    return {c: (cache[c] if cache[c] and "taux_pct" in cache[c] else None) for c in codes}
+    cache = RAW / f"bulk_{reporter}_{year}.json"
+    if not cache.exists():
+        req = urllib.request.Request(BULK.format(rep=reporter, year=year),
+                                     headers={"User-Agent": "trade-data-pipeline/0.1"})
+        with urllib.request.urlopen(req, timeout=900) as r:
+            cache.write_bytes(r.read())
+    d = json.loads(cache.read_text())
+    dims = d["structure"]["dimensions"]["series"]
+    dim = next(x for x in dims if x["id"] == "PRODUCTCODE")
+    prods = [v["id"] for v in dim["values"]]
+    series = d["dataSets"][0]["series"]
+    # place du produit dans la clé de série : la seule composante qui varie
+    # (la position déclarée dans la structure ne correspond pas aux clés renvoyées)
+    parts = [k.split(":") for k in series]
+    pos = next(i for i in range(len(parts[0])) if len({p[i] for p in parts}) > 1)
+    out = {}
+    for key, s in series.items():
+        obs = s.get("observations", {})
+        if not obs:
+            continue
+        val = next(iter(obs.values()))[0]
+        if val is not None:
+            out[prods[int(key.split(":")[pos])]] = float(val)
+    return out
+
+
+def load(codes: list[str], reporter: str = "012", year: int = YEAR) -> dict[str, dict | None]:
+    """Droit moyen simple (%) par HS6, année `year`. None si le code est absent."""
+    rates = _bulk(reporter, year)
+    return {c: ({"taux_pct": rates[c], "annee": year} if c in rates else None) for c in codes}
 
 
 def describe() -> dict:
-    return {"nom": "WITS-TRAINS, droits appliqués", "url": "https://wits.worldbank.org",
-            "present": CACHE.exists()}
+    return {"nom": "WITS-TRAINS, droits appliqués (requête groupée)", "url": "https://wits.worldbank.org",
+            "annee": YEAR, "present": (RAW / f"bulk_012_{YEAR}.json").exists()}
