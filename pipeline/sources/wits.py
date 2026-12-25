@@ -41,6 +41,7 @@ def load(codes: list[str], reporter: str = "012") -> dict[str, dict | None]:
         cache[c] = _fetch(c, reporter)
         if n % 50 == 0:   # sauvegarde progressive : une interruption ne perd pas tout
             CACHE.write_text(json.dumps(cache, indent=1))
+            print(f"WITS : {n} / {len(todo)}", flush=True)
     CACHE.write_text(json.dumps(cache, indent=1))
     return {c: (cache[c] if cache[c] and "taux_pct" in cache[c] else None) for c in codes}
 

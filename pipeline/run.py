@@ -29,6 +29,7 @@ def validate(outputs: dict) -> None:
 
 def main() -> None:
     cfg = yaml.safe_load((ROOT / "config" / "projet.yaml").read_text(encoding="utf-8"))
+    print("étape : commerce BACI", flush=True)
     trade = baci.load(cfg["annees_baci"], cfg["pays"]["baci"])
     _, ctry = baci.labels()
     try:   # facultatif : sert seulement à comparer nos calculs HS6 aux valeurs HS4 du Growth Lab
@@ -37,6 +38,7 @@ def main() -> None:
         print(f"Growth Lab absent, comparaison HS4 omise : {exc}")
         gl = pd.DataFrame(columns=["hs4", "distance", "cog", "pci", "export_rca"])
     y0, y1 = cfg["annees_series"]
+    print("étape : séries annuelles", flush=True)
     series = baci.load_series(list(range(y0, y1 + 1)), cfg["pays"]["baci"])
     py = cfg["annees_prix"]
     uv = enrich.unit_values(series, list(range(py[0], py[1] + 1)))
@@ -65,13 +67,16 @@ def main() -> None:
             for p in todo:
                 memo[p] = e[e["to"] == p]
         return pd.concat([memo[p] for p in outputs], ignore_index=True) if outputs else network.build_edges([], hs_bea, a, world, text, up, uv)
+    print("étape : réseau des filières", flush=True)
     graph = filieres.build(cf, imports, nomenclatures.labels_fr(), labels_en, auto_edges)
     codes = [n["hs6"] for n in graph["nodes"]]
+    print("étape : nomenclatures", flush=True)
     hs_nace_auto = nomenclatures.hs6_to_nace()
     manual_nace = pd.read_csv(ROOT / "data" / "manual" / "hs_nace.csv", dtype=str)
     auto_n = hs_nace_auto[hs_nace_auto["hs6"].isin(codes)]
     naces = sorted(set(manual_nace["nace"]) | set(manual_nace["nace_parent"]) | set(auto_n["nace"]) | set(auto_n["nace_parent"])
                    | {c for v in eurostat.CHILDREN.values() for c in v})
+    print("étape : complexité et Eurostat", flush=True)
     extra = {
         "complexity": complexity.compute(trade["exports"], cfg["pays"]["baci"]),
         "series": series,
@@ -80,6 +85,7 @@ def main() -> None:
         "hs_nace_auto": auto_n,
     }
     extra["nace_labels"] = eurostat.LABELS
+    print("étape : droits WITS et assemblage", flush=True)
     outputs = assemble.build_all(cfg, trade, ctry, gl, wits.load(codes),
                                  worldbank.official_rate(cfg["pays"]["iso3"]), baci.rca, extra, graph)
     # validation du réseau automatique sur la filière saisie à la main
