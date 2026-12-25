@@ -120,13 +120,17 @@
       part_intrants_dans_valeur: p.part_intrants_dans_valeur ?? m.parametres?.part_intrants_dans_valeur ?? 0.6
     };
   }
-  function evaluate(model, scenario, dispo) {
+  function evaluate(model, scenario, dispo, base = null) {
     const ctx = { model, dispo, params: paramsOf(model, scenario) };
     const ids = [...model.nodes.keys()];
     const table = /* @__PURE__ */ new Map();
     for (const c of model.criteria) {
       const mod = model.modules[c.id];
       if (!mod) throw new Error(`crit\xE8re ${c.id} : aucun module charg\xE9`);
+      if (base && !mod.dynamique && base.has(c.id)) {
+        table.set(c.id, base.get(c.id));
+        continue;
+      }
       const cells = ids.map((id) => mod.compute(model.nodes.get(id), ctx, c));
       const norm = normalize(cells.map((x) => x.raw), c.normalisation, c.sens);
       table.set(c.id, new Map(ids.map((id, i) => [id, { ...cells[i], norm: norm[i] }])));
@@ -160,9 +164,11 @@
     for (const k of contributions) k.points = k.norm == null || !sumW ? null : k.poids * k.norm / sumW;
     return { score, couverture: sumWAll ? sumW / sumWAll : 0, contributions, qualite };
   }
-  function scoreAll(model, scenario, dispo) {
-    const table = evaluate(model, scenario, dispo);
-    return new Map([...model.nodes.keys()].map((id) => [id, scoreNode(model, scenario, table, id)]));
+  function scoreAll(model, scenario, dispo, base = null) {
+    const table = evaluate(model, scenario, dispo, base);
+    const out = new Map([...model.nodes.keys()].map((id) => [id, scoreNode(model, scenario, table, id)]));
+    out.table = table;
+    return out;
   }
 
   // engine/criteria/c_drc.js
@@ -246,13 +252,14 @@
     const roles = classify(model, scenario);
     const dispo = initialAvailable(model);
     const today = scoreAll(model, scenario, dispo);
+    const base = today.table;
     const remaining = new Set([...roles].filter(([, r]) => r.role === "candidat").map(([id]) => id));
     const seuil = k.seuil_intrants / 100;
     const hfi = k.intrants_hors_filiere !== "bloquent";
     const vagues = [];
     const planned = /* @__PURE__ */ new Map();
     while (remaining.size) {
-      const scores = scoreAll(model, scenario, dispo);
+      const scores = scoreAll(model, scenario, dispo, base);
       const eligibles = [...remaining].filter((id) => criticalShare(model, id, dispo, hfi) >= seuil).map((id) => ({ hs6: id, score: scores.get(id).score, detail: scores.get(id) })).sort(byRank(model));
       if (!eligibles.length) break;
       const vague = eligibles.slice(0, Math.max(1, k.projets_par_vague)).map((e) => ({
@@ -608,6 +615,8 @@
 
   // engine/criteria/f_intrants_critiques.js
   var f_intrants_critiques_default = {
+    dynamique: true,
+    // dépend de l'état de la chaîne : recalculé à chaque vague
     compute(node2, ctx) {
       const ins = criticalInputs(ctx.model, node2.hs6);
       const ok = ins.filter((i) => ctx.dispo.has(i));
@@ -619,8 +628,64 @@
     }
   };
 
+  // engine/bayes.js
+  var coefficients = (model) => model.meta?.bayes?.coefficients ?? null;
+  function probability(coef, prox, share, has) {
+    if (!coef || prox == null) return null;
+    const z = coef.constante + coef.proximite * prox + coef.part_intrants * share + coef.a_des_intrants * (has ? 1 : 0);
+    return 1 / (1 + Math.exp(-z));
+  }
+  function probabilityOf(model, id, dispo, extra = null) {
+    const coef = coefficients(model);
+    const n = model.nodes.get(id);
+    const ins = criticalInputs(model, id);
+    const ok = ins.filter((q) => dispo.has(q) || q === extra).length;
+    return probability(coef, n.criteria?.f_proximite?.raw ?? null, ins.length ? ok / ins.length : 0, ins.length > 0);
+  }
+  function percentileLocal(model, p) {
+    const ref = model.meta?.bayes?.p_produits_locaux;
+    if (!ref?.length || p == null) return null;
+    let lo = 0, hi = ref.length;
+    while (lo < hi) {
+      const m = lo + hi >> 1;
+      if (ref[m] < p) lo = m + 1;
+      else hi = m;
+    }
+    return lo / ref.length;
+  }
+
+  // engine/criteria/f_probabilite.js
+  var f_probabilite_default = {
+    dynamique: true,
+    // les intrants lancés dans une vague antérieure l'augmentent
+    compute(node2, ctx) {
+      const coef = coefficients(ctx.model);
+      const p = probabilityOf(ctx.model, node2.hs6, ctx.dispo);
+      if (p == null) return { raw: null, quality: "missing", detail: null };
+      const ins = criticalInputs(ctx.model, node2.hs6);
+      const prox = node2.criteria?.f_proximite?.raw;
+      return {
+        raw: 100 * p,
+        quality: "estimated",
+        detail: {
+          probabilite: p,
+          a_priori: probability(coef, prox, 0, ins.length > 0),
+          // aucun intrant disponible
+          si_tous_intrants: probability(coef, prox, 1, ins.length > 0),
+          // tous disponibles
+          taux_de_base: ctx.model.meta?.bayes?.taux_de_base ?? null,
+          percentile_produits_locaux: percentileLocal(ctx.model, p),
+          intrants_disponibles: ins.filter((q) => ctx.dispo.has(q)).length,
+          intrants: ins.length
+        }
+      };
+    }
+  };
+
   // engine/criteria/v_entrainement.js
   var v_entrainement_default = {
+    dynamique: true,
+    // dépend de l'état de la chaîne : recalculé à chaque vague
     compute(node2, ctx) {
       let total = 0;
       const aval = [];
@@ -634,8 +699,33 @@
     }
   };
 
+  // engine/criteria/v_gain_aval.js
+  var v_gain_aval_default = {
+    dynamique: true,
+    compute(node2, ctx) {
+      const { model, dispo } = ctx;
+      if (!model.meta?.bayes?.coefficients) return { raw: null, quality: "missing", detail: null };
+      let total = 0;
+      const aval = [];
+      for (const e of model.children.get(node2.hs6)) {
+        if (e.kind !== "critique" || dispo.has(e.to)) continue;
+        const before = probabilityOf(model, e.to, dispo);
+        const after = probabilityOf(model, e.to, dispo, node2.hs6);
+        if (before == null || after == null) continue;
+        const imp = model.nodes.get(e.to).imports_usd?.raw ?? 0;
+        const g = (after - before) * imp;
+        total += g;
+        aval.push({ hs6: e.to, hausse_probabilite: after - before, gain_usd: g });
+      }
+      aval.sort((a, b) => b.gain_usd - a.gain_usd);
+      return { raw: total, quality: "estimated", detail: { aval } };
+    }
+  };
+
   // engine/criteria/v_imports_evites.js
   var v_imports_evites_default = {
+    dynamique: true,
+    // dépend de l'état de la chaîne : recalculé à chaque vague
     compute(node2, ctx) {
       const imports = node2.imports_usd?.raw;
       if (imports == null) return { raw: null, quality: "missing", detail: null };
@@ -651,7 +741,7 @@
   };
 
   // web/criteria-modules.gen.js
-  var computed = { c_drc: c_drc_default, c_surcout_aval: c_surcout_aval_default, f_capacites: f_capacites_default, f_intrants_critiques: f_intrants_critiques_default, v_entrainement: v_entrainement_default, v_imports_evites: v_imports_evites_default };
+  var computed = { c_drc: c_drc_default, c_surcout_aval: c_surcout_aval_default, f_capacites: f_capacites_default, f_intrants_critiques: f_intrants_critiques_default, f_probabilite: f_probabilite_default, v_entrainement: v_entrainement_default, v_gain_aval: v_gain_aval_default, v_imports_evites: v_imports_evites_default };
 
   // web/app.js
   var $ = (s) => document.querySelector(s);
@@ -668,6 +758,8 @@
   var RAISON = { exclu: "exclu", partiel: "partiel non inclus", non_planifie: "non planifi\xE9", hors_filiere: "intrant import\xE9 hors fili\xE8re" };
   var MOTIF = { drc: "DRC \u2265 1", partiel: "d\xE9j\xE0 produit en partie, non inclus", juridique: "exposition \xE0 l'Accord d'association UE" };
   var S = {
+    nbAff: 60,
+    triAff: "score",
     settingsOpen: window.innerWidth > 900,
     view: "chaine",
     lens: "score",
@@ -724,15 +816,45 @@
   var qtag = (q) => q === "real" ? "" : `<span class="tag ${q}">${QUAL[q]}</span>`;
   var stTag = (n) => `<span class="tag st"><span class="dot" style="background:var(--st-${n.status})"></span>${STATUTS[n.status]}</span>${n.a_verifier ? ' <span class="tag verif">\xE0 v\xE9rifier</span>' : ""}`;
   var nodeBtn = (id) => `<button class="linkish" data-node="${id}" title="${esc(label(id))}">${esc(short(label(id), 90))}</button>`;
+  function rankedIds() {
+    const ids = [...S.model.nodes.keys()];
+    const sc = (id) => S.seq.today.get(id).score ?? -1, im = (id) => node(id).imports_usd.raw ?? 0;
+    return S.triAff === "importations" ? ids.sort((a, b) => im(b) - im(a) || sc(b) - sc(a)) : ids.sort((a, b) => sc(b) - sc(a) || im(b) - im(a));
+  }
+  function shownIds() {
+    const all = rankedIds();
+    const set = new Set(S.nbAff === "tous" ? all : all.slice(0, S.nbAff));
+    if (S.selected && S.model.nodes.has(S.selected)) {
+      set.add(S.selected);
+      for (const x of S.model.ancestors.get(S.selected)) set.add(x);
+      for (const x of S.model.descendants.get(S.selected)) set.add(x);
+    }
+    return set;
+  }
+  function ensureLayout() {
+    const key = [S.filiere, S.nbAff, S.triAff, S.selected, S.scenario && JSON.stringify(S.scenario.criteres)].join("|");
+    if (S.layoutKey !== key) {
+      S.shown = shownIds();
+      S.layout = layout(S.model, S.shown);
+      S.layoutKey = key;
+    }
+  }
+  var filtreHtml = () => {
+    const n = S.model.nodes.size, opts = [30, 60, 100, 200, "tous"].filter((v) => v === "tous" || v < n);
+    const cur = S.nbAff === "tous" || S.nbAff >= n ? "tous" : S.nbAff;
+    return `<label class="row small">Produits affich\xE9s <select id="nbAff" class="btn">${opts.map((v) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${v === "tous" ? `tous (${n})` : v}</option>`).join("")}</select></label>
+    <label class="row small">class\xE9s par <select id="triAff" class="btn"><option value="score" ${S.triAff === "score" ? "selected" : ""}>score</option><option value="importations" ${S.triAff === "importations" ? "selected" : ""}>importations</option></select></label>
+    <span class="muted small">${S.shown ? S.shown.size : n} sur ${n} affich\xE9s ; score et feuille de route portent sur tous.</span>`;
+  };
   var NW = 184;
   var NH = 36;
   var GY = 8;
   var GX = 64;
   var PADX = 8;
   var PADY = 30;
-  function layout(model) {
+  function layout(model, only = null) {
     const cols = /* @__PURE__ */ new Map();
-    for (const n of model.nodes.values()) (cols.get(n.stage) ?? cols.set(n.stage, []).get(n.stage)).push(n.hs6);
+    for (const n of model.nodes.values()) if (!only || only.has(n.hs6)) (cols.get(n.stage) ?? cols.set(n.stage, []).get(n.stage)).push(n.hs6);
     const pos = /* @__PURE__ */ new Map();
     const stages = [...cols.keys()].sort((a, b) => a - b);
     for (const s of stages) {
@@ -744,7 +866,7 @@
       ids.sort((a, b) => bary(a) - bary(b) || (a < b ? -1 : 1));
       ids.forEach((id, i) => pos.set(id, { x: PADX + (s - 1) * (NW + GX), y: PADY + i * (NH + GY) }));
     }
-    const maxRows = Math.max(...[...cols.values()].map((c) => c.length));
+    const maxRows = Math.max(1, ...[...cols.values()].map((c) => c.length));
     return {
       pos,
       stages,
@@ -784,6 +906,7 @@
     let edges = "";
     for (const [to, list] of S.model.parents) for (const e of list) {
       const a = pos.get(e.from), b = pos.get(to);
+      if (!a || !b) continue;
       const x1 = a.x + NW, y1 = a.y + NH / 2, x2 = b.x, y2 = b.y + NH / 2, mx = (x1 + x2) / 2;
       const cls = sel && inUp(e.from) && inUp(to) ? "up" : sel && inDown(e.from) && inDown(to) ? "down" : sel && S.isolate ? "dim" : "";
       edges += `<path class="edge ${e.kind === "secondaire" ? "sec" : ""} ${cls}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`;
@@ -903,6 +1026,7 @@
     <section><h3>Statut : la preuve</h3><p>${esc(ev.regle)}. RCA ${fmt(ev.rca, 2)}${ev.rca_hors_27 != null ? ` (hors hydrocarbures : ${fmt(ev.rca_hors_27, 2)})` : ""} ; ${esc(S.model.meta.pays_reference)} : ${fmt(ev.rca_reference, 2)}. Exportations ${usd(ev.exports_usd)}.</p>
       ${ev.note ? `<p class="muted">${esc(ev.note)} ${ev.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a>`).join(" ")}</p>` : ""}
       ${n.fournisseurs.length ? `<p class="muted">Fournisseurs : ${n.fournisseurs.map((f) => `${esc(f.pays)} ${pct(f.part)}`).join(", ")}. Part de l'UE : ${pct(n.juridique.part_ue.raw)}.</p>` : ""}</section>
+    ${probaHtml(launch, p)}
     ${why}
     <section><h3>Contribution de chaque crit\xE8re ${p ? "(au lancement)" : ""}</h3><div class="bars">${contribs}</div></section>
     <section><h3>Ce qu'il faut avant : intrants</h3><ul class="plain">${inputs}</ul></section>
@@ -928,6 +1052,22 @@
     <text x="${L - 6}" y="${y(max) + 4}" text-anchor="end">${usd(max).replace(" USD", "")}</text><text x="${L - 6}" y="${H - B + 4}" text-anchor="end">0</text>
     ${bars}${lab}</svg></div><p class="muted small">BACI, donn\xE9es miroir, dollars courants.</p></section>`;
   }
+  function probaHtml(det, planned) {
+    const c = det.contributions.find((x) => x.id === "f_probabilite");
+    const g = det.contributions.find((x) => x.id === "v_gain_aval");
+    const d = c?.detail;
+    if (!d) return "";
+    const b = S.data.meta.bayes ?? {};
+    const pc = (x) => x == null ? "n.d." : `${fmt(100 * x, 1)} %`;
+    const rel = d.taux_de_base ? ` soit ${fmt(d.probabilite / d.taux_de_base, 1)} fois le taux moyen (${pc(d.taux_de_base)})` : "";
+    const aval = (g?.detail?.aval ?? []).filter((x) => x.gain_usd > 0).slice(0, 3).map((x) => `${esc(short(label(x.hs6), 50))} : +${fmt(100 * x.hausse_probabilite, 1)} point${x.hausse_probabilite >= 0.02 ? "s" : ""}`).join(" ; ");
+    return `<section><h3>Probabilit\xE9 de r\xE9ussite ${planned ? "(au lancement)" : ""}</h3>
+    <p><strong>${pc(d.probabilite)}</strong> de parvenir \xE0 exporter ce produit avec avantage comparatif d'ici dix ans${rel}. ${qtag("estimated")}</p>
+    <p class="muted">Sans aucun intrant critique local : ${pc(d.a_priori)} ; avec tous (${d.intrants_disponibles} sur ${d.intrants} disponibles aujourd'hui) : ${pc(d.si_tous_intrants)}.
+      ${d.percentile_produits_locaux != null ? `Plus probable que ${pct(d.percentile_produits_locaux)} des produits que l'Alg\xE9rie fabrique d\xE9j\xE0.` : ""}</p>
+    ${aval ? `<p class="muted">Ce qu'il rend plus probable en aval : ${aval}. Gain esp\xE9r\xE9 : ${usd(g.raw)} d'importations par an.</p>` : ""}
+    <p class="muted small">Mod\xE8le estim\xE9 sur ${fmt(b.pays)} pays et ${fmt(b.observations)} cas (2012 \u2192 2022-2024) ; pouvoir pr\xE9dictif AUC ${fmt(b.auc_validation, 2)} sur des pays mis de c\xF4t\xE9.</p></section>`;
+  }
   function economics(n, drc) {
     const va = n.valeur_ajoutee, d = n.drc_inputs, m = S.model.meta;
     if (!va && !d) return "";
@@ -940,12 +1080,14 @@
     ${n.nace ? `<p class="muted small">Branche de r\xE9f\xE9rence : ${esc(n.nace.code)}, ${esc(n.nace.libelle)} (Eurostat, UE \xE0 27). Salaire : ONS 2022. Structure de co\xFBt europ\xE9enne : un ordre de grandeur, pas une mesure alg\xE9rienne.</p>` : ""}</section>`;
   }
   function viewChaine() {
+    ensureLayout();
     const lens = [["score", "Score"], ["feuille", "Feuille de route"], ["statut", "Statut actuel"], ["critere", "Un crit\xE8re"], ...S.mc ? [["robustesse", "Robustesse"]] : []];
     const cs = S.model.criteria.map((c) => `<option value="${c.id}" ${S.critLens === c.id ? "selected" : ""}>${esc(c.libelle)}</option>`).join("");
     return `<div class="panel stack">
     <div class="row"><div class="seg" role="group" aria-label="Lentille">${lens.map(([v, t]) => `<button data-lens="${v}" aria-pressed="${S.lens === v}">${t}</button>`).join("")}</div>
       ${S.lens === "critere" ? `<select id="critLens" class="btn" aria-label="Crit\xE8re affich\xE9">${cs}</select>` : ""}
       ${S.selected ? `<label class="row"><input type="checkbox" id="isolate" ${S.isolate ? "checked" : ""}> Isoler ce chemin</label><button class="btn" id="unselect">D\xE9s\xE9lectionner</button>` : `<span class="muted small">Cliquez un produit pour voir ce qu'il faut avant et ce qu'il d\xE9bloque.</span>`}</div>
+    <div class="row">${filtreHtml()}</div>
     ${legend()}<div class="graph scroll-x">${graphSvg()}</div></div>
     ${S.selected ? sheetHtml(S.selected) : ""}`;
   }
@@ -959,17 +1101,21 @@
       return `<span class="mv ${x.ecart > 0 ? "up" : "down"}">${x.ecart > 0 ? "\u25B2" : "\u25BC"} ${Math.abs(x.ecart)}${w}</span>`;
     };
     let cum = 0;
+    const lim = S.nbAff === "tous" ? Infinity : S.nbAff;
+    const cache = seq.ordre.length > lim ? `<p class="muted small">${seq.ordre.length - lim} projets suivants non affich\xE9s (filtre \xAB produits affich\xE9s \xBB). La CSV copi\xE9e contient toute la feuille de route.</p>` : "";
     const waves = seq.vagues.map((v, i) => {
       cum += seq.imports_vises_par_vague[i];
+      v = v.filter((p) => p.rang <= lim);
+      if (!v.length) return "";
       return `<div class="wave"><header><h3>Vague ${i + 1}</h3><p class="small muted num">${v.length} projet${v.length > 1 ? "s" : ""} \xB7 ${usd(seq.imports_vises_par_vague[i])} vis\xE9s \xB7 cumul ${usd(cum)}</p></header>
       ${v.map((p) => `<button class="card" data-node="${p.hs6}"><span class="t">${p.rang}. ${esc(label(p.hs6))}</span>
         <span class="m"><span class="num">score ${fmt(p.score_lancement)}</span><span class="num">${usd(node(p.hs6).imports_usd.raw)}</span>${move(p.hs6)}</span>
         <span class="m">${p.intrants_importes_au_lancement.length ? `<span class="tag">intrants \xE0 importer : ${p.intrants_importes_au_lancement.length}</span>` : ""}${p.detail.qualite.demo ? qtag("demo") : ""}${p.drc_inconnu ? '<span class="tag missing">DRC inconnu</span>' : ""}${node(p.hs6).a_verifier ? '<span class="tag verif">statut \xE0 v\xE9rifier</span>' : ""}</span></button>`).join("")}</div>`;
     }).join("");
     const blocked = seq.bloques.length ? `<div class="wave blocked"><header><h3>Bloqu\xE9s</h3><p class="small muted">${seq.bloques.length} maillon${seq.bloques.length > 1 ? "s" : ""}</p></header>
-    ${seq.bloques.map((b) => `<button class="card" data-node="${b.hs6}"><span class="t">${esc(label(b.hs6))}</span>${b.bloque_par.map((x) => `<span class="m">par ${esc(label(x.hs6))} <span class="tag">${RAISON[x.raison]}</span></span>`).join("")}</button>`).join("")}</div>` : "";
+    ${seq.bloques.slice(0, lim).map((b) => `<button class="card" data-node="${b.hs6}"><span class="t">${esc(label(b.hs6))}</span>${b.bloque_par.map((x) => `<span class="m">par ${esc(label(x.hs6))} <span class="tag">${RAISON[x.raison]}</span></span>`).join("")}</button>`).join("")}</div>` : "";
     const excl = seq.exclus.length ? `<div class="wave blocked"><header><h3>Exclus</h3><p class="small muted">${seq.exclus.length} maillon${seq.exclus.length > 1 ? "s" : ""}</p></header>
-    ${seq.exclus.map((x) => `<button class="card" data-node="${x.hs6}"><span class="t">${esc(label(x.hs6))}</span><span class="m">${MOTIF[x.motif]}${x.drc != null ? ` (${fmt(x.drc, 2)})` : ""}</span></button>`).join("")}</div>` : "";
+    ${seq.exclus.slice(0, lim).map((x) => `<button class="card" data-node="${x.hs6}"><span class="t">${esc(label(x.hs6))}</span><span class="m">${MOTIF[x.motif]}${x.drc != null ? ` (${fmt(x.drc, 2)})` : ""}</span></button>`).join("")}</div>` : "";
     const sortis = [...d.values()].filter((x) => x.mouvement === "sort");
     const pol = importPolicy(S.model, seq);
     const polRows = pol.sort((a, b) => a.avis < b.avis ? -1 : a.avis > b.avis ? 1 : (node(b.hs6).imports_usd.raw ?? 0) - (node(a.hs6).imports_usd.raw ?? 0)).map((x) => `<tr><td>${nodeBtn(x.hs6)}</td><td><span class="tag">${x.avis === "faciliter" ? "faciliter" : "laisser entrer"}</span></td><td class="n">${usd(node(x.hs6).imports_usd.raw)}</td><td class="n">${node(x.hs6).tarif.raw == null ? "n.d." : fmt(node(x.hs6).tarif.raw) + " %"}</td><td>${esc(x.raison)}${x.pour.length ? " Pour : " + x.pour.map((y) => esc(label(y))).join(", ") + "." : ""}</td></tr>`).join("");
@@ -977,6 +1123,7 @@
       <button class="btn" id="copy-csv">Copier la feuille de route (CSV)</button><button class="btn" id="copy-json">Copier le sc\xE9nario (JSON)</button></div>
     ${S.prevSeq ? `<p class="muted small">Les fl\xE8ches montrent la variation de rang depuis le dernier changement de r\xE9glage.${sortis.length ? " Sortis de la feuille de route : " + sortis.map((x) => esc(label(x.hs6))).join(", ") + "." : ""}</p>` : ""}
     <textarea id="copy-out" hidden rows="6" style="width:100%" aria-label="Texte \xE0 copier"></textarea>
+    <div class="row">${filtreHtml()}</div>${cache}
     <div class="scroll-x"><div class="waves">${waves}${blocked}${excl}</div></div></div>
     <div class="panel stack"><h2>Que faire des importations</h2><p class="muted">Produits sans production locale planifi\xE9e, ou intrants n\xE9cessaires \xE0 un maillon lanc\xE9 avant eux. Aucune restriction n'est propos\xE9e ici.</p>
     <div class="scroll-x"><table><thead><tr><th>Produit</th><th>Avis</th><th class="n">Importations</th><th class="n">Droit actuel</th><th>Raison</th></tr></thead><tbody>${polRows}</tbody></table></div></div>
@@ -1175,6 +1322,14 @@
     });
     document.addEventListener("change", (e) => {
       const t = e.target, d = t.dataset;
+      if (t.id === "nbAff") {
+        S.nbAff = t.value === "tous" ? "tous" : +t.value;
+        return render();
+      }
+      if (t.id === "triAff") {
+        S.triAff = t.value;
+        return render();
+      }
       if (t.id === "filiere") {
         setFiliere(t.value);
         if (S.view === "ensemble") {
@@ -1255,7 +1410,8 @@
   function setFiliere(fid) {
     S.filiere = fid;
     S.model = modelFor(fid);
-    S.layout = layout(S.model);
+    S.mcOpts.tirages = S.model.nodes.size > 300 ? 50 : S.model.nodes.size > 100 ? 100 : 300;
+    S.layoutKey = null;
     S.selected = null;
     S.isolate = false;
     S.mc = null;
@@ -1264,8 +1420,14 @@
   }
   var filiereMeta = () => S.data.meta.filieres.find((f) => f.id === S.filiere);
   function viewEnsemble() {
+    const key = JSON.stringify([S.scenario.criteres, S.scenario.contraintes, S.scenario.params]);
+    if (S.ensembleKey !== key) {
+      S.ensembleSeq = /* @__PURE__ */ new Map();
+      S.ensembleKey = key;
+    }
     const rows = S.data.meta.filieres.map((f) => {
-      const m = modelFor(f.id), seq = sequence(m, S.scenario);
+      const m = modelFor(f.id);
+      const seq = S.ensembleSeq.get(f.id) ?? S.ensembleSeq.set(f.id, sequence(m, S.scenario)).get(f.id);
       const first = seq.ordre.slice(0, 4).map((id) => `<span title="${esc(m.nodes.get(id).label)}">${esc(short(m.nodes.get(id).label, 60))}</span>`).join(" ; ");
       const imp = [...m.nodes.values()].reduce((s, n) => s + (n.imports_usd.raw ?? 0), 0);
       return { f, seq, first, imp, n: m.nodes.size };
@@ -1290,6 +1452,13 @@
     for (const e of data.edges) {
       e.filieres ?? (e.filieres = ["plasturgie"]);
       e.source ?? (e.source = data.meta.source_liens_auto);
+    }
+    const sc = data.meta.sources_criteres ?? {};
+    for (const n of data.nodes) for (const [id, v] of Object.entries(n.criteria)) {
+      if (!("source" in v) && sc[id]) {
+        v.source = sc[id][0];
+        v.year = sc[id][1];
+      }
     }
     S.model = modelFor("plasturgie");
     S.scenario = fromPreset(S.model, "equilibree");

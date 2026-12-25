@@ -601,6 +601,8 @@ function modelFor(fid) {
 function setFiliere(fid) {
   S.filiere = fid;
   S.model = modelFor(fid);
+  // robustesse : moins de tirages par défaut pour les grandes filières (un tirage = un séquençage complet)
+  S.mcOpts.tirages = S.model.nodes.size > 300 ? 50 : S.model.nodes.size > 100 ? 100 : 300;
   S.layoutKey = null;
   S.selected = null; S.isolate = false; S.mc = null; S.prevSeq = null;
   recompute();
@@ -608,8 +610,11 @@ function setFiliere(fid) {
 const filiereMeta = () => S.data.meta.filieres.find((f) => f.id === S.filiere);
 
 function viewEnsemble() {
+  const key = JSON.stringify([S.scenario.criteres, S.scenario.contraintes, S.scenario.params]);
+  if (S.ensembleKey !== key) { S.ensembleSeq = new Map(); S.ensembleKey = key; }   // résultats gardés tant que les réglages ne changent pas
   const rows = S.data.meta.filieres.map((f) => {
-    const m = modelFor(f.id), seq = E.sequence(m, S.scenario);
+    const m = modelFor(f.id);
+    const seq = S.ensembleSeq.get(f.id) ?? S.ensembleSeq.set(f.id, E.sequence(m, S.scenario)).get(f.id);
     const first = seq.ordre.slice(0, 4).map((id) => `<span title="${esc(m.nodes.get(id).label)}">${esc(short(m.nodes.get(id).label, 60))}</span>`).join(' ; ');
     const imp = [...m.nodes.values()].reduce((s, n) => s + (n.imports_usd.raw ?? 0), 0);
     return { f, seq, first, imp, n: m.nodes.size };

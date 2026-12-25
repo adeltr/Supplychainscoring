@@ -32,11 +32,12 @@
     "6": "Étape 6",
     "7": "Étape 7",
     "8": "Étape 8",
-    "9": "Étape 9 (aval)"
+    "9": "Étape 9",
+    "10": "Étape 10 (aval)"
    },
-   "importations_coeur_usd": 3681618395,
-   "nb_noeuds": 55,
-   "nb_coeur": 16
+   "importations_coeur_usd": 3702534894,
+   "nb_noeuds": 100,
+   "nb_coeur": 60
   },
   {
    "id": "lait",
@@ -47,11 +48,14 @@
     "2": "Étape 2",
     "3": "Étape 3",
     "4": "Étape 4",
-    "5": "Étape 5 (aval)"
+    "5": "Étape 5",
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8 (aval)"
    },
-   "importations_coeur_usd": 1569663879,
-   "nb_noeuds": 14,
-   "nb_coeur": 7
+   "importations_coeur_usd": 1574899832,
+   "nb_noeuds": 58,
+   "nb_coeur": 22
   },
   {
    "id": "huiles_sucre",
@@ -75,11 +79,14 @@
     "15": "Étape 15",
     "16": "Étape 16",
     "17": "Étape 17",
-    "18": "Étape 18 (aval)"
+    "18": "Étape 18",
+    "19": "Étape 19",
+    "20": "Étape 20",
+    "21": "Étape 21 (aval)"
    },
-   "importations_coeur_usd": 2808291062,
-   "nb_noeuds": 58,
-   "nb_coeur": 18
+   "importations_coeur_usd": 2828309339,
+   "nb_noeuds": 101,
+   "nb_coeur": 61
   },
   {
    "id": "siderurgie",
@@ -101,11 +108,15 @@
     "13": "Étape 13",
     "14": "Étape 14",
     "15": "Étape 15",
-    "16": "Étape 16 (aval)"
+    "16": "Étape 16",
+    "17": "Étape 17",
+    "18": "Étape 18",
+    "19": "Étape 19",
+    "20": "Étape 20 (aval)"
    },
-   "importations_coeur_usd": 3164553431,
-   "nb_noeuds": 133,
-   "nb_coeur": 93
+   "importations_coeur_usd": 3329507172,
+   "nb_noeuds": 322,
+   "nb_coeur": 282
   },
   {
    "id": "metaux_non_ferreux",
@@ -124,12 +135,11 @@
     "10": "Étape 10",
     "11": "Étape 11",
     "12": "Étape 12",
-    "13": "Étape 13",
-    "14": "Étape 14 (aval)"
+    "13": "Étape 13 (aval)"
    },
-   "importations_coeur_usd": 903443273,
-   "nb_noeuds": 76,
-   "nb_coeur": 36
+   "importations_coeur_usd": 943123645,
+   "nb_noeuds": 135,
+   "nb_coeur": 95
   },
   {
    "id": "construction",
@@ -144,11 +154,13 @@
     "6": "Étape 6",
     "7": "Étape 7",
     "8": "Étape 8",
-    "9": "Étape 9 (aval)"
+    "9": "Étape 9",
+    "10": "Étape 10",
+    "11": "Étape 11 (aval)"
    },
-   "importations_coeur_usd": 468710268,
-   "nb_noeuds": 80,
-   "nb_coeur": 40
+   "importations_coeur_usd": 551334475,
+   "nb_noeuds": 195,
+   "nb_coeur": 155
   },
   {
    "id": "papier",
@@ -166,9 +178,9 @@
     "9": "Étape 9",
     "10": "Étape 10 (aval)"
    },
-   "importations_coeur_usd": 818489856,
-   "nb_noeuds": 75,
-   "nb_coeur": 35
+   "importations_coeur_usd": 876297153,
+   "nb_noeuds": 155,
+   "nb_coeur": 115
   },
   {
    "id": "pharmacie",
@@ -185,11 +197,12 @@
     "8": "Étape 8",
     "9": "Étape 9",
     "10": "Étape 10",
-    "11": "Étape 11 (aval)"
+    "11": "Étape 11",
+    "12": "Étape 12 (aval)"
    },
-   "importations_coeur_usd": 1496318252,
-   "nb_noeuds": 72,
-   "nb_coeur": 32
+   "importations_coeur_usd": 1521190583,
+   "nb_noeuds": 104,
+   "nb_coeur": 64
   },
   {
    "id": "textile",
@@ -208,11 +221,16 @@
     "10": "Étape 10",
     "11": "Étape 11",
     "12": "Étape 12",
-    "13": "Étape 13 (aval)"
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15",
+    "16": "Étape 16",
+    "17": "Étape 17",
+    "18": "Étape 18 (aval)"
    },
-   "importations_coeur_usd": 1729079735,
-   "nb_noeuds": 156,
-   "nb_coeur": 116
+   "importations_coeur_usd": 1950232833,
+   "nb_noeuds": 552,
+   "nb_coeur": 512
   },
   {
    "id": "electrique",
@@ -227,11 +245,12 @@
     "6": "Étape 6",
     "7": "Étape 7",
     "8": "Étape 8",
-    "9": "Étape 9 (aval)"
+    "9": "Étape 9",
+    "10": "Étape 10 (aval)"
    },
-   "importations_coeur_usd": 1560297725,
-   "nb_noeuds": 108,
-   "nb_coeur": 68
+   "importations_coeur_usd": 1614364885,
+   "nb_noeuds": 157,
+   "nb_coeur": 117
   },
   {
    "id": "automobile",
@@ -254,9 +273,9 @@
     "14": "Étape 14",
     "15": "Étape 15 (aval)"
    },
-   "importations_coeur_usd": 3548253692,
-   "nb_noeuds": 107,
-   "nb_coeur": 67
+   "importations_coeur_usd": 3576789284,
+   "nb_noeuds": 139,
+   "nb_coeur": 99
   },
   {
    "id": "engrais",
@@ -274,11 +293,12 @@
     "9": "Étape 9",
     "10": "Étape 10",
     "11": "Étape 11",
-    "12": "Étape 12 (aval)"
+    "12": "Étape 12",
+    "13": "Étape 13 (aval)"
    },
-   "importations_coeur_usd": 215847851,
-   "nb_noeuds": 39,
-   "nb_coeur": 13
+   "importations_coeur_usd": 243060146,
+   "nb_noeuds": 97,
+   "nb_coeur": 57
   },
   {
    "id": "machines",
@@ -298,11 +318,13 @@
     "11": "Étape 11",
     "12": "Étape 12",
     "13": "Étape 13",
-    "14": "Étape 14 (aval)"
+    "14": "Étape 14",
+    "15": "Étape 15",
+    "16": "Étape 16 (aval)"
    },
-   "importations_coeur_usd": 3518721710,
-   "nb_noeuds": 140,
-   "nb_coeur": 100
+   "importations_coeur_usd": 4384971992,
+   "nb_noeuds": 487,
+   "nb_coeur": 447
   },
   {
    "id": "viandes_poisson",
@@ -318,9 +340,9 @@
     "7": "Étape 7",
     "8": "Étape 8 (aval)"
    },
-   "importations_coeur_usd": 264227965,
-   "nb_noeuds": 43,
-   "nb_coeur": 10
+   "importations_coeur_usd": 293931526,
+   "nb_noeuds": 154,
+   "nb_coeur": 114
   },
   {
    "id": "fruits_legumes",
@@ -334,11 +356,13 @@
     "5": "Étape 5",
     "6": "Étape 6",
     "7": "Étape 7",
-    "8": "Étape 8 (aval)"
+    "8": "Étape 8",
+    "9": "Étape 9",
+    "10": "Étape 10 (aval)"
    },
-   "importations_coeur_usd": 741251714,
-   "nb_noeuds": 62,
-   "nb_coeur": 24
+   "importations_coeur_usd": 798757270,
+   "nb_noeuds": 187,
+   "nb_coeur": 147
   },
   {
    "id": "cafe_boissons",
@@ -350,11 +374,13 @@
     "3": "Étape 3",
     "4": "Étape 4",
     "5": "Étape 5",
-    "6": "Étape 6 (aval)"
+    "6": "Étape 6",
+    "7": "Étape 7",
+    "8": "Étape 8 (aval)"
    },
-   "importations_coeur_usd": 354333843,
-   "nb_noeuds": 30,
-   "nb_coeur": 10
+   "importations_coeur_usd": 383475660,
+   "nb_noeuds": 97,
+   "nb_coeur": 57
   },
   {
    "id": "chimie",
@@ -378,11 +404,13 @@
     "15": "Étape 15",
     "16": "Étape 16",
     "17": "Étape 17",
-    "18": "Étape 18 (aval)"
+    "18": "Étape 18",
+    "19": "Étape 19",
+    "20": "Étape 20 (aval)"
    },
-   "importations_coeur_usd": 1376348098,
-   "nb_noeuds": 125,
-   "nb_coeur": 85
+   "importations_coeur_usd": 1539374447,
+   "nb_noeuds": 423,
+   "nb_coeur": 383
   },
   {
    "id": "hygiene_cosmetique",
@@ -401,11 +429,12 @@
     "10": "Étape 10",
     "11": "Étape 11",
     "12": "Étape 12",
-    "13": "Étape 13 (aval)"
+    "13": "Étape 13",
+    "14": "Étape 14 (aval)"
    },
-   "importations_coeur_usd": 543723737,
-   "nb_noeuds": 55,
-   "nb_coeur": 20
+   "importations_coeur_usd": 566337422,
+   "nb_noeuds": 92,
+   "nb_coeur": 52
   },
   {
    "id": "caoutchouc",
@@ -422,11 +451,15 @@
     "8": "Étape 8",
     "9": "Étape 9",
     "10": "Étape 10",
-    "11": "Étape 11 (aval)"
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15 (aval)"
    },
-   "importations_coeur_usd": 352440829,
-   "nb_noeuds": 60,
-   "nb_coeur": 20
+   "importations_coeur_usd": 406746267,
+   "nb_noeuds": 118,
+   "nb_coeur": 78
   },
   {
    "id": "bois_meubles",
@@ -444,11 +477,19 @@
     "9": "Étape 9",
     "10": "Étape 10",
     "11": "Étape 11",
-    "12": "Étape 12 (aval)"
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15",
+    "16": "Étape 16",
+    "17": "Étape 17",
+    "18": "Étape 18",
+    "19": "Étape 19",
+    "20": "Étape 20 (aval)"
    },
-   "importations_coeur_usd": 599716518,
-   "nb_noeuds": 68,
-   "nb_coeur": 28
+   "importations_coeur_usd": 631128935,
+   "nb_noeuds": 134,
+   "nb_coeur": 94
   },
   {
    "id": "electronique",
@@ -465,11 +506,14 @@
     "8": "Étape 8",
     "9": "Étape 9",
     "10": "Étape 10",
-    "11": "Étape 11 (aval)"
+    "11": "Étape 11",
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14 (aval)"
    },
-   "importations_coeur_usd": 1097374624,
-   "nb_noeuds": 62,
-   "nb_coeur": 30
+   "importations_coeur_usd": 1124416471,
+   "nb_noeuds": 94,
+   "nb_coeur": 62
   },
   {
    "id": "instruments",
@@ -487,11 +531,14 @@
     "9": "Étape 9",
     "10": "Étape 10",
     "11": "Étape 11",
-    "12": "Étape 12 (aval)"
+    "12": "Étape 12",
+    "13": "Étape 13",
+    "14": "Étape 14",
+    "15": "Étape 15 (aval)"
    },
-   "importations_coeur_usd": 764040620,
-   "nb_noeuds": 96,
-   "nb_coeur": 56
+   "importations_coeur_usd": 838948547,
+   "nb_noeuds": 182,
+   "nb_coeur": 142
   }
  ],
  "pays_reference": "Égypte",
@@ -623,17 +670,17 @@
   }
  },
  "decompte_qualite": {
-  "real": 7036,
-  "estimated": 5471,
-  "missing": 495
+  "real": 19745,
+  "estimated": 15461,
+  "missing": 1259
  },
  "decompte_statuts": {
-  "manquant": 989,
-  "absent": 112,
-  "partiel": 64,
-  "couvert": 17
+  "manquant": 1604,
+  "absent": 1580,
+  "partiel": 84,
+  "couvert": 47
  },
- "importations_filiere_usd": 34456545721,
+ "importations_filiere_usd": 36547399388,
  "importations_pays_usd": 39907604829,
  "avertissements": [
   "Réseaux publiés non diffusés (O'Clery et al. 2025, Fessina et al. 2025, Karbevska et Hidalgo 2025) : la plasturgie est saisie à la main ; les autres filières utilisent un réseau automatique (BEA 2017 + commerce BACI + intitulés), à faire valider par des experts.",
@@ -641,6 +688,156 @@
   "Emplois, intensité en capital et DRC estimés sur la structure des branches de l'UE (Eurostat) et le salaire moyen algérien (ONS 2022) : ordres de grandeur, pas des mesures algériennes.",
   "Taux de change parallèle : à saisir par l'utilisateur."
  ],
+ "bayes": {
+  "coefficients": {
+   "constante": -3.700830023351091,
+   "proximite": 5.500510687434543,
+   "part_intrants": 0.7867569740853491,
+   "a_des_intrants": -0.11111862554811251
+  },
+  "observations": 431200,
+  "taux_de_base": 0.04889146611094475,
+  "auc_validation": 0.739,
+  "auc_validation_sans_intrants": 0.737,
+  "auc_estimation": 0.721,
+  "rapport_cotes_tous_intrants": 2.2,
+  "pays": 149,
+  "produits": 3300,
+  "p_produits_locaux": [
+   0.02281,
+   0.02287,
+   0.02288,
+   0.02288,
+   0.02293,
+   0.02295,
+   0.023,
+   0.02302,
+   0.02311,
+   0.0232,
+   0.02321,
+   0.02323,
+   0.02324,
+   0.02326,
+   0.02328,
+   0.02333,
+   0.02342,
+   0.02343,
+   0.02349,
+   0.02351,
+   0.02361,
+   0.02361,
+   0.02365,
+   0.02366,
+   0.02367,
+   0.02367,
+   0.0237,
+   0.02372,
+   0.02372,
+   0.02372,
+   0.02374,
+   0.02374,
+   0.02377,
+   0.0238,
+   0.02385,
+   0.02395,
+   0.02396,
+   0.02396,
+   0.02398,
+   0.024,
+   0.024,
+   0.024,
+   0.02403,
+   0.02403,
+   0.02404,
+   0.02404,
+   0.02405,
+   0.02407,
+   0.02418,
+   0.02418,
+   0.0242,
+   0.02422,
+   0.02423,
+   0.02424,
+   0.02425,
+   0.02432,
+   0.02436,
+   0.02446,
+   0.02447,
+   0.02451,
+   0.02453,
+   0.02453,
+   0.02454,
+   0.02455,
+   0.02457,
+   0.02458,
+   0.02462,
+   0.02464,
+   0.02471,
+   0.02474,
+   0.02477,
+   0.02481,
+   0.02484,
+   0.02488,
+   0.02488,
+   0.02489,
+   0.02492,
+   0.02508,
+   0.02523,
+   0.02524,
+   0.02526,
+   0.02535,
+   0.0254,
+   0.02564,
+   0.0257,
+   0.02571,
+   0.02584,
+   0.02588,
+   0.02604,
+   0.02638,
+   0.02641,
+   0.02656,
+   0.02659,
+   0.02687,
+   0.02689,
+   0.02691,
+   0.02694,
+   0.02704,
+   0.0271,
+   0.0271,
+   0.02719,
+   0.02736,
+   0.02741,
+   0.0275,
+   0.02752,
+   0.0277,
+   0.02773,
+   0.02791,
+   0.02808,
+   0.02816,
+   0.02884,
+   0.02903,
+   0.02906,
+   0.02963,
+   0.02984,
+   0.03009,
+   0.03046,
+   0.03076,
+   0.03125,
+   0.03167,
+   0.03184,
+   0.03189,
+   0.03515,
+   0.03957,
+   0.05103,
+   0.0511,
+   0.05158,
+   0.05186,
+   0.05223,
+   0.05231,
+   0.05267
+  ],
+  "methode": "Régression logistique sur 149 pays : P(RCA ≥ 1 en 2022-2024 | RCA < 1 en 2012), selon la proximité et la part des intrants critiques produits en 2012."
+ },
  "validation_reseau": {
   "liens_auto": 169,
   "liens_critiques_manuels_testables": 58,

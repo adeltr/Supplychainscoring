@@ -367,6 +367,15 @@ Sources des liens : PlasticsEurope, Eco-profiles of the European plastics indust
 - **Couverture** : estimated : 53, missing : 2 (sur 55 nœuds).
 - **Limites** : Valeur estimée. Le numérateur ignore la production locale déjà vendue sur le marché intérieur. Le dénominateur est une approximation grossière : les exportations d'un pays ne sont pas la capacité d'une usine. Une vraie échelle minimale efficace vient d'études d'ingénierie par procédé.
 
+### Probabilité de réussite (`f_probabilite`)
+
+- **Famille** : Faisabilité. **Type** : calculé. **Sens** : plus haut = plus favorable. **Poids par défaut** : 4. **Normalisation** : minmax.
+- **Définition** : Probabilité qu'un pays qui ne produit pas ce bien parvienne à l'exporter avec avantage comparatif dans les dix ans, estimée sur l'expérience de 149 pays. La proximité avec ce que le pays fait déjà donne la probabilité a priori ; chaque intrant critique déjà produit localement l'augmente. Lancer un intrant dans une vague antérieure l'augmente aussi.
+- **Formule** : logit P = a + b × proximité + c × part des intrants critiques disponibles + d × [le produit a des intrants critiques] ; a, b, c, d estimés par régression logistique sur les couples (pays, produit) sans avantage comparatif en 2012, issue : RCA ≥ 1 en 2022-2024
+- **Source** : BACI (CEPII) 2012 et 2022-2024, réseau intrant → produit de l'outil ; estimation dans pipeline/build/bayes.py, <https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37>, 2012-2024.
+- **Couverture** : calculé par le moteur à partir du graphe et des données ci-dessus.
+- **Limites** : Modèle estimé sur des exportations : une production réussie mais vendue seulement sur le marché intérieur compte comme un échec. Les liens intrant → produit des filières automatiques sont eux-mêmes estimés. Le pouvoir prédictif est correct sans être élevé (AUC d'environ 0,75 sur des pays mis de côté) ; les intrants ajoutent peu à la prédiction mais leur effet est net (cote multipliée par environ 2,4 quand tous sont produits). Très corrélé à la proximité des savoir-faire : leur donner à tous deux un poids élevé compte la proximité deux fois.
+
 ### Proximité des savoir-faire (`f_proximite`)
 
 - **Famille** : Faisabilité. **Type** : donnée. **Sens** : plus haut = plus favorable. **Poids par défaut** : 3. **Normalisation** : minmax.
@@ -438,6 +447,15 @@ Sources des liens : PlasticsEurope, Eco-profiles of the European plastics indust
 - **Source** : BACI (CEPII) HS 2012, <https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37>, 2022-2024.
 - **Couverture** : real : 55 (sur 55 nœuds).
 - **Limites** : Taille de marché brute : ni la distance, ni les coûts de transport, ni les concurrents déjà installés, ni les règles d'origine ne sont pris en compte.
+
+### Gain espéré en aval (`v_gain_aval`)
+
+- **Famille** : Valeur. **Type** : calculé. **Sens** : plus haut = plus favorable. **Poids par défaut** : 3. **Normalisation** : logminmax.
+- **Définition** : Ce que la production locale de ce bien rapporte aux produits qui en dépendent : la hausse de leur probabilité de réussite, multipliée par leurs importations. Un intrant critique de produits très importés obtient un gain élevé ; un intrant secondaire ou sans client local n'en a pas.
+- **Formule** : Σ sur les produits c qui utilisent ce bien comme intrant critique et ne sont pas encore disponibles : [P(c | ce bien disponible) − P(c | sans lui)] × importations de c
+- **Source** : Modèle de probabilité de réussite (voir f_probabilite) et BACI, 2012-2024.
+- **Couverture** : calculé par le moteur à partir du graphe et des données ci-dessus.
+- **Limites** : Ne regarde que les clients directs du produit, et seulement leurs intrants critiques. Hérite des limites du modèle de probabilité et du réseau intrant → produit. Recoupe en partie l'effet d'entraînement : garder les deux à poids élevé compte deux fois la position en amont.
 
 ### Importations évitées nettes (`v_imports_evites`)
 
