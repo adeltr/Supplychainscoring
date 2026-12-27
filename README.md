@@ -24,7 +24,9 @@ python3 -m pipeline.report     # data/out → docs/etape1.md
 npm run build                  # interface → dist/chaines-de-valeur-algerie.html (autonome) et dist/site/ (publiable)
 ```
 
-L'interface est une page autonome (données incluses) : ouvrir `dist/chaines-de-valeur-algerie.html`. Pour développer : `npm run serve`, puis `http://localhost:8765/web/`.
+**Site public :** https://adeltr.github.io/Supplychainscoring/ (déployé par `.github/workflows/pages.yml` à chaque push sur la branche par défaut).
+
+L'interface est aussi une page autonome (données incluses) : ouvrir `dist/chaines-de-valeur-algerie.html`. Pour développer : `npm run serve`, puis `http://localhost:8765/web/`.
 
 ## Tests
 
